@@ -26,3 +26,7 @@ Système embarqué qui analyse le flux d'une caméra IP, détecte les motocyclis
 - `main` contient toujours une version fonctionnelle.
 - Une branche par fonctionnalité : `feature/nom`.
 - Fusion uniquement par Pull Request relue par un autre membre.
+
+## Dataset
+
+Les images ne sont pas dans le dépôt. Pour les télécharger et les préparer, suivre [docs/dataset.md](docs/dataset.md).

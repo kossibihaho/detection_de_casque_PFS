@@ -24,7 +24,6 @@ decoupage:
   detail: docs/resultats.md
 
 installation:
-  - Télécharger la version 1 au format YOLOv11 depuis l'url ci-dessus
-  - Décompresser dans data/ai-city-v1/
+  - Suivre docs/dataset.md (clé API Roboflow, puis python model/telecharger_dataset.py)
   - Lancer python model/split_par_video.py data/ai-city-v1 data/ai-city-v1-split
   - Entraîner avec data/ai-city-v1-split/data.yaml
