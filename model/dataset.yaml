@@ -1,1 +1,30 @@
-# Description du dataset (chemins et classes), les images restent hors Git
+# Fiche du dataset d'entraînement
+# Les images ne sont pas dans Git (dossier data/ ignoré) : suivre la section installation.
+
+source:
+  nom: AI City Challenge 2023, Track 5 (copie publiée sur Roboflow)
+  url: https://universe.roboflow.com/thesis-dataset-dxaoy/ai-city-challenge/dataset/1
+  version: 1          # la version 2 ne contient qu'une classe "person" : inutilisable
+  format: YOLOv11
+  licence: CC BY 4.0 sur Roboflow ; dataset d'origine réservé à un usage académique
+  contenu: 4168 images extraites de 98 vidéos (100 dans le challenge d'origine), caméras de circulation en Inde, 1280x720
+
+classes:              # noms conservés tels quels, voir docs/repartition/00-contrat-commun.md
+  0: DHelmet          # conducteur entier avec casque
+  1: DNoHelmet        # conducteur entier sans casque
+  2: motorbike        # deux-roues motorisé
+  3: undefined        # passager, ou conducteur impossible à classer
+
+decoupage:
+  methode: par vidéo (le découpage Roboflow par image mélangeait les vidéos)
+  script: model/split_par_video.py
+  graine: 42
+  parts_en_videos: {train: 0.70, valid: 0.15, test: 0.15}
+  resultat: {train: 69 vidéos / 2781 images, valid: 15 / 734, test: 14 / 653}
+  detail: docs/resultats.md
+
+installation:
+  - Télécharger la version 1 au format YOLOv11 depuis l'url ci-dessus
+  - Décompresser dans data/ai-city-v1/
+  - Lancer python model/split_par_video.py data/ai-city-v1 data/ai-city-v1-split
+  - Entraîner avec data/ai-city-v1-split/data.yaml
