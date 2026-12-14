@@ -11,6 +11,7 @@ datasets/
 *.tflite
 *.db
 runs/
+models/
 
 # Python
 __pycache__/
