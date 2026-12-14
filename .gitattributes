@@ -1,0 +1,8 @@
+# Fins de ligne LF partout, pour que tout fonctionne sur le Raspberry Pi
+* text=auto eol=lf
+
+# Fichiers binaires : Git ne doit jamais les modifier
+*.png binary
+*.jpg binary
+*.pt binary
+*.onnx binary
