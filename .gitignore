@@ -1,0 +1,24 @@
+# Configuration réelle (contient les identifiants de la caméra)
+config/config.yaml
+
+# Données et modèles : trop lourds ou sensibles pour Git
+data/
+datasets/
+*.mp4
+*.avi
+*.pt
+*.onnx
+*.tflite
+*.db
+runs/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Éditeurs et système
+.vscode/
+.idea/
+.DS_Store
