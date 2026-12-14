@@ -26,8 +26,7 @@ Points ouverts : le switch ne fournit pas de PoE, un injecteur est nécessaire p
 
 ### Dataset
 - Choix du dataset AI City Challenge Track 5 : images de caméras de circulation, proches de notre cas d'usage.
-- Version 2 écartée : une seule classe `person`, 6 440 boîtes toutes de classe 0.
-- Version 1 retenue : classes `DHelmet`, `DNoHelmet`, `motorbike`, `undefined`.
+- Version utilisée : 1, avec les classes `DHelmet`, `DNoHelmet`, `motorbike`, `undefined`.
 - Constats : les boîtes `DHelmet` et `DNoHelmet` couvrent le conducteur entier ; environ 2,4 conducteurs avec casque pour 1 sans casque.
 - Analyse de `undefined` (`model/analyse_undefined.py`, `model/voir_undefined.py`) : 61 % de ces boîtes chevauchent un conducteur (passagers) ; le reste correspond à des conducteurs impossibles à classer ; présentes dans 54 vidéos sur 98.
 - Décision : conserver les 4 classes ; `undefined` ne vote pas dans la décision de passage.

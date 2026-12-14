@@ -4,7 +4,7 @@
 source:
   nom: AI City Challenge 2023, Track 5 (copie publiée sur Roboflow)
   url: https://universe.roboflow.com/thesis-dataset-dxaoy/ai-city-challenge/dataset/1
-  version: 1          # la version 2 ne contient qu'une classe "person" : inutilisable
+  version: 1
   format: YOLOv11
   licence: CC BY 4.0 sur Roboflow ; dataset d'origine réservé à un usage académique
   contenu: 4168 images extraites de 98 vidéos (100 dans le challenge d'origine), caméras de circulation en Inde, 1280x720
