@@ -73,4 +73,4 @@ Un seul fichier `config/config.yaml`, basé sur `config/config.example.yaml`. Ch
 
 | Date | Décision | Validée par |
 |---|---|---|
-| 14/12/2026 | Classes du dataset AI City v1 conservées, dont `undefined` (61 % de ces boîtes chevauchent un conducteur, présentes dans 54 vidéos sur 100) ; passagers non jugés | À valider en équipe |
+| 14/12/2026 | Classes du dataset AI City v1 conservées, dont `undefined` (61 % de ces boîtes chevauchent un conducteur, présentes dans 54 vidéos sur 98) ; passagers non jugés | À valider en équipe |
