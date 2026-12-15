@@ -36,3 +36,21 @@ Résultats sur l'ensemble de validation (15 vidéos, 734 images) :
 Constats :
 - Les deux-roues sont bien détectés ; la classe `DNoHelmet`, la plus importante pour la sensibilisation, est le point faible.
 - Les pertes d'entraînement baissent jusqu'à la fin alors que le mAP de validation plafonne dès l'époque 6 : le modèle généralise mal aux vidéos qu'il n'a pas vues.
+
+## Essai 2 : YOLO11n, 960 px (15/12/2026)
+
+Un seul changement par rapport à la référence : `imgsz` passe de 640 à 960.
+Arrêt anticipé à l'époque 30 (meilleure époque : 15), durée 54 min, mémoire GPU 5,4 Go.
+
+| Classe | mAP50 à 640 | mAP50 à 960 | Écart |
+|---|---|---|---|
+| DHelmet | 0,765 | 0,805 | +0,040 |
+| DNoHelmet | 0,428 | 0,480 | +0,052 |
+| motorbike | 0,852 | 0,861 | +0,009 |
+| undefined | 0,252 | 0,415 | +0,163 |
+| **Toutes** | **0,574** | **0,640** | **+0,066** |
+
+Constats :
+- La résolution améliore toutes les classes, surtout les petits objets (`undefined`, rappel de `DHelmet` de 0,750 à 0,806).
+- `DNoHelmet` reste la classe la plus faible ; sa précision ne bouge presque pas (0,416 à 0,427).
+- Le coût de calcul est environ 2,25 fois plus élevé : le choix entre 640 et 960 dépendra de la vitesse mesurée sur le Raspberry Pi.
