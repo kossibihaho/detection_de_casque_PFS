@@ -93,3 +93,21 @@ Constats :
 - Les petites différences viennent de l'entrée carrée figée du modèle NCNN, alors que la validation d'Ultralytics travaille en format rectangulaire.
 - Piste d'optimisation : exporter au format 16:9 (par exemple 960 x 544) pour éviter les calculs sur les bandes de remplissage, soit environ 40 % de calcul en moins.
 - À mesurer sur le Raspberry Pi 4 : la vitesse réelle décidera entre 640 et 960 px.
+
+## Phase 5 : modèle de référence sur le nouveau découpage (Kaggle)
+
+Configuration : YOLO11n pré-entraîné COCO, 960 px, batch 16, 100 époques max, patience 20, seed 0, 1 GPU Tesla T4, images en mémoire vive. Ultralytics 8.4.239, PyTorch 2.11.
+Données : pli 0 (2 723 images d'entraînement, 773 de validation). Arrêt à l'époque 34, meilleure époque 14, durée 25 min.
+
+| Classe | Précision | Rappel | mAP50 | mAP50-95 |
+|---|---|---|---|---|
+| DHelmet | 0,560 | 0,798 | 0,719 | 0,455 |
+| DNoHelmet | 0,531 | 0,513 | 0,570 | 0,350 |
+| motorbike | 0,791 | 0,928 | 0,927 | 0,531 |
+| undefined | 0,683 | 0,270 | 0,445 | 0,214 |
+| **Toutes** | **0,641** | **0,627** | **0,665** | **0,388** |
+
+Constats :
+- Résultats non comparables aux essais Colab (validation différente). Cette référence sert de base aux expériences de la phase 6.
+- Le mAP50 de validation varie de plus de 0,07 d'une époque à l'autre : une mesure du bruit entre deux entraînements est nécessaire avant de conclure sur un écart.
+- `best.pt` est choisi par Ultralytics sur un score global, pas sur le mAP50 de `DNoHelmet` (notre métrique principale).
