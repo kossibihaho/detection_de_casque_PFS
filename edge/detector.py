@@ -2,6 +2,24 @@
 from ultralytics import YOLO
 
 
+def to_detections(result):
+    """Convertit un résultat Ultralytics en liste de dictionnaires simples."""
+    detections = []
+    for box in result.boxes:
+        x1, y1, x2, y2 = box.xyxy[0].tolist()
+        class_id = int(box.cls[0])
+        det = {
+            "box": (int(x1), int(y1), int(x2), int(y2)),
+            "class_id": class_id,
+            "class_name": result.names[class_id],
+            "confidence": float(box.conf[0]),
+        }
+        if box.id is not None:
+            det["track_id"] = int(box.id[0])
+        detections.append(det)
+    return detections
+
+
 class Detector:
     """Applique un modèle YOLO à une image et renvoie les objets détectés."""
 
@@ -19,18 +37,7 @@ class Detector:
             classes=self.classes,
             verbose=False,
         )[0]
-
-        detections = []
-        for box in result.boxes:
-            x1, y1, x2, y2 = box.xyxy[0].tolist()
-            class_id = int(box.cls[0])
-            detections.append({
-                "box": (int(x1), int(y1), int(x2), int(y2)),
-                "class_id": class_id,
-                "class_name": result.names[class_id],
-                "confidence": float(box.conf[0]),
-            })
-        return detections
+        return to_detections(result)
 
 
 if __name__ == "__main__":
