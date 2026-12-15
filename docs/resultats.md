@@ -127,3 +127,33 @@ Seul changement par rapport à la référence : `cls_pw=0.5` (poids calculés : 
 Décision : changement non retenu. Le rappel de `DNoHelmet` ne progresse pas (0,513 à 0,499). La confusion entre casque et cheveux noirs est visuelle ; pondérer la perte selon la fréquence des classes ne la corrige pas.
 
 Reproductibilité : la graine 1 relancée deux fois donne le même mAP50 de `DNoHelmet` (0,633 et 0,634). Les écarts entre graines viennent donc du hasard de l'initialisation, pas d'un défaut technique.
+
+## E2 : résolution 640 (pli 0, graine 0)
+
+| Classe | mAP50 réf. 960 | mAP50 E2 640 |
+|---|---|---|
+| DNoHelmet | 0,570 | 0,491 |
+| DHelmet | 0,719 | 0,614 |
+| motorbike | 0,927 | 0,907 |
+| undefined | 0,445 | 0,483 |
+| all | 0,665 | 0,624 |
+
+Meilleure époque : 16, durée 14 min. Baisse de 0,079 sur DNoHelmet (supérieure au bruit de 0,063) et de 0,041 au global.
+Décision : rejeté. La résolution 960 est confirmée.
+
+## E3 : dégradations hors ligne brume, flou, sombre (pli 0, graine 0, 960)
+
+Copies ajoutées : sombre 935, brume 908, flou 880, soit 5446 images d'entraînement.
+
+| Classe | mAP50 réf. | mAP50 E3 |
+|---|---|---|
+| DNoHelmet | 0,570 | 0,598 |
+| DHelmet | 0,719 | 0,713 |
+| motorbike | 0,927 | 0,926 |
+| undefined | 0,445 | 0,453 |
+| all | 0,665 | 0,672 |
+
+Rappel DNoHelmet : 0,513 vers 0,629. Meilleure époque : 14, durée 47 min.
+Gain de 0,028 sur DNoHelmet, inférieur au seuil de 0,06 pour une seule graine.
+Biais possible : deux fois plus d'itérations par époque.
+Décision : en attente de la graine 1.
