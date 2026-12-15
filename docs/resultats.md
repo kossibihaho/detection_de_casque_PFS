@@ -54,3 +54,18 @@ Constats :
 - La résolution améliore toutes les classes, surtout les petits objets (`undefined`, rappel de `DHelmet` de 0,750 à 0,806).
 - `DNoHelmet` reste la classe la plus faible ; sa précision ne bouge presque pas (0,416 à 0,427).
 - Le coût de calcul est environ 2,25 fois plus élevé : le choix entre 640 et 960 dépendra de la vitesse mesurée sur le Raspberry Pi.
+
+## Analyse des erreurs sur DNoHelmet (essai 2, 960 px)
+
+Conducteurs sans casque annotés en validation, prédits `DHelmet` par le modèle : 165 sur 488 (34 %).
+
+| Groupe de vidéos | Vidéos | Erreurs | Taux |
+|---|---|---|---|
+| Scènes dégradées (brume, flou, obscurité) | 027, 079, 091, 094, 096 | 143 / 236 | 61 % |
+| Scènes nettes | 005, 029, 059, 073, 085, 090 | 22 / 252 | 9 % |
+
+Constats :
+- 5 vidéos concentrent 87 % des erreurs : la cause principale est la qualité de l'image, pas un biais vers la classe majoritaire.
+- En bonnes conditions, les erreurs restantes ont une confiance faible (0,39 à 0,61) : une partie sera classée `uncertain` par le vote sur la piste.
+- Cas réellement difficile : motard de dos aux cheveux noirs, confondu avec un casque noir.
+- Les métriques par image surpondèrent les motards visibles longtemps (vidéo 027 : 38 erreurs pour un nombre réduit de passages). L'évaluation finale se fera par passage (exigence EF5).
