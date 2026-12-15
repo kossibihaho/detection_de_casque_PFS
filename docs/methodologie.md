@@ -15,7 +15,7 @@ Ce document fixe les choix de la chaîne d'entraînement et leur justification. 
 | Choix | Décision | Justification |
 |---|---|---|
 | Modèle | YOLO11n pré-entraîné sur COCO | Seule taille réaliste sur un Raspberry Pi 4 ; apprentissage par transfert |
-| Résolution | 960 px | +0,066 de mAP50 par rapport à 640 px lors des essais préliminaires ; moins de conducteurs non détectés |
+| Résolution | 960 px, à confirmer | Hypothèse issue des essais préliminaires sur Colab (+0,066 de mAP50 par rapport à 640 px, ancien découpage). Revérifiée par un essai à 640 px sur le pli 0 |
 | Format d'inférence | Carré ; format 16:9 évalué au déploiement | Le réseau est entièrement convolutif et accepte une entrée rectangulaire |
 | Augmentations | Paramètres par défaut d'Ultralytics | La référence reste simple ; les augmentations ciblées sont évaluées séparément |
 | Déséquilibre des classes | Non corrigé | La qualité d'image est la cause principale des erreurs observées ; rééquilibrage évalué séparément |
