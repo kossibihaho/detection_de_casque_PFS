@@ -111,3 +111,19 @@ Constats :
 - Résultats non comparables aux essais Colab (validation différente). Cette référence sert de base aux expériences de la phase 6.
 - Le mAP50 de validation varie de plus de 0,07 d'une époque à l'autre : une mesure du bruit entre deux entraînements est nécessaire avant de conclure sur un écart.
 - `best.pt` est choisi par Ultralytics sur un score global, pas sur le mAP50 de `DNoHelmet` (notre métrique principale).
+
+## Expérience E1 : pondération de la perte par classe (`cls_pw=0.5`)
+
+Seul changement par rapport à la référence : `cls_pw=0.5` (poids calculés : DHelmet 0,77, DNoHelmet 1,20, motorbike 0,62, undefined 1,42). Même graine (0) que la référence. Arrêt à l'époque 46, meilleure époque 26.
+
+| Classe | Référence | E1 | Écart |
+|---|---|---|---|
+| DHelmet | 0,719 | 0,711 | -0,008 |
+| DNoHelmet | 0,570 | 0,561 | -0,009 |
+| motorbike | 0,927 | 0,930 | +0,003 |
+| undefined | 0,445 | 0,441 | -0,004 |
+| **Toutes** | **0,665** | **0,661** | **-0,004** |
+
+Décision : changement non retenu. Le rappel de `DNoHelmet` ne progresse pas (0,513 à 0,499). La confusion entre casque et cheveux noirs est visuelle ; pondérer la perte selon la fréquence des classes ne la corrige pas.
+
+Reproductibilité : la graine 1 relancée deux fois donne le même mAP50 de `DNoHelmet` (0,633 et 0,634). Les écarts entre graines viennent donc du hasard de l'initialisation, pas d'un défaut technique.
