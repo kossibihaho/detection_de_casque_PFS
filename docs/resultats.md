@@ -69,3 +69,27 @@ Constats :
 - En bonnes conditions, les erreurs restantes ont une confiance faible (0,39 à 0,61) : une partie sera classée `uncertain` par le vote sur la piste.
 - Cas réellement difficile : motard de dos aux cheveux noirs, confondu avec un casque noir.
 - Les métriques par image surpondèrent les motards visibles longtemps (vidéo 027 : 38 erreurs pour un nombre réduit de passages). L'évaluation finale se fera par passage (exigence EF5).
+
+## Export NCNN des essais 1 et 2 (15/12/2026)
+
+Export réalisé avec Ultralytics 8.4.239, NCNN 1.0.20261020, PNNX 20260526. Modèles stockés sur le Drive de l'équipe (`PFS_casque/modeles/`), hors Git.
+
+Fidélité de l'export (mAP50 sur la validation) :
+
+| Modèle | PyTorch | NCNN | Écart |
+|---|---|---|---|
+| YOLO11n 640 px | 0,574 | 0,573 | -0,001 |
+| YOLO11n 960 px | 0,640 | 0,635 | -0,005 |
+
+Vitesse d'inférence NCNN sur le CPU de Colab (2 cœurs virtuels Intel Xeon), à titre indicatif :
+
+| Modèle | Inférence | Images/s |
+|---|---|---|
+| 640 px | 239 ms | 4,2 |
+| 960 px | 558 ms | 1,8 |
+
+Constats :
+- L'export NCNN conserve les performances (écart inférieur à 0,01).
+- Les petites différences viennent de l'entrée carrée figée du modèle NCNN, alors que la validation d'Ultralytics travaille en format rectangulaire.
+- Piste d'optimisation : exporter au format 16:9 (par exemple 960 x 544) pour éviter les calculs sur les bandes de remplissage, soit environ 40 % de calcul en moins.
+- À mesurer sur le Raspberry Pi 4 : la vitesse réelle décidera entre 640 et 960 px.
