@@ -6,7 +6,7 @@ camera:
   reconnect_delay: 5        # secondes d'attente avant de se reconnecter après une coupure
 
 model:
-  # Modèle exporté au format NCNN (dossier produit par model/export.py)
+  # Modèle exporté au format NCNN (dossier produit par model/deploiement/export.py)
   # Non versionné dans Git : à récupérer dans les Releases GitHub du dépôt, puis à placer dans models/
   path: models/helmet_yolo11n_544x960_ncnn_model
   imgsz: [544, 960]       # 16:9, modèle NCNN déployé (voir docs/resultats.md)

@@ -1,7 +1,7 @@
 """
 Mesure du temps d'inférence du modèle NCNN sur le Raspberry Pi (processeur seul).
 
-Usage : python model/mesurer_vitesse_pi.py models/helmet_yolo11n_544x960_ncnn_model dossier_images [nombre]
+Usage : python model/deploiement/mesurer_vitesse_pi.py models/helmet_yolo11n_544x960_ncnn_model dossier_images [nombre]
 Les 5 premières images servent de préchauffage et ne sont pas comptées.
 """
 import glob

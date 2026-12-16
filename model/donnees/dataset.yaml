@@ -16,15 +16,19 @@ classes:              # noms conservés tels quels, voir docs/repartition/00-con
   2: motorbike        # deux-roues motorisé
   3: undefined        # passager, ou conducteur impossible à classer
 
+nettoyage:
+  script: model/donnees/nettoyer_dataset.py
+  decisions: vidéo 001 exclue (annotations incohérentes), boîtes vides supprimées
+  resultat: 4118 images, 97 vidéos
+
 decoupage:
-  methode: par vidéo (le découpage Roboflow par image mélangeait les vidéos)
-  script: model/split_par_video.py
-  graine: 42
-  parts_en_videos: {train: 0.70, valid: 0.15, test: 0.15}
-  resultat: {train: 69 vidéos / 2781 images, valid: 15 / 734, test: 14 / 653}
-  detail: docs/resultats.md
+  methode: par vidéo, équilibré en classes (une vidéo n'apparaît que dans un seul groupe)
+  script: model/donnees/decouper_stratifie.py (graine 42), résultat figé dans model/donnees/decoupage.csv
+  groupes: test (15 vidéos, évaluation finale uniquement) et 5 plis de 16 ou 17 vidéos
+  construction: model/donnees/construire_fold.py crée data/foldK (train = 4 plis, valid = pli K, test)
+  detail: docs/dataset.md et docs/resultats.md
 
 installation:
-  - Suivre docs/dataset.md (clé API Roboflow, puis python model/telecharger_dataset.py)
-  - Lancer python model/split_par_video.py data/ai-city-v1 data/ai-city-v1-split
-  - Entraîner avec data/ai-city-v1-split/data.yaml
+  - Suivre docs/dataset.md (clé API Roboflow, puis python model/donnees/telecharger_dataset.py)
+  - python model/donnees/nettoyer_dataset.py data/ai-city-v1 data/ai-city-clean
+  - python model/donnees/construire_fold.py data/ai-city-clean model/donnees/decoupage.csv 0 data/fold0

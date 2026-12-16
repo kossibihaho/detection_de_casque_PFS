@@ -1,5 +1,5 @@
 # nettoyer_dataset.py : applique les décisions de nettoyage (phase 2) et regroupe tout le dataset
-# Usage : python model/nettoyer_dataset.py <dataset_roboflow> <dataset_propre>
+# Usage : python model/donnees/nettoyer_dataset.py <dataset_roboflow> <dataset_propre>
 # Le découpage Roboflow (train/valid/test) est abandonné : toutes les images vont dans un seul
 # ensemble, qui sera redécoupé par vidéo en phase 3.
 import shutil, sys

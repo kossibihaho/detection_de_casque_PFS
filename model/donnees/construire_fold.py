@@ -1,5 +1,5 @@
 # construire_fold.py : assemble un dataset Ultralytics pour un pli donné, sans copier les images
-# Usage : python model/construire_fold.py <dataset_propre> <decoupage.csv> <k> <destination>
+# Usage : python model/donnees/construire_fold.py <dataset_propre> <decoupage.csv> <k> <destination>
 # train = les 4 autres plis, valid = le pli k, test = le groupe "test" (toujours le même)
 import csv, os, shutil, sys
 from pathlib import Path

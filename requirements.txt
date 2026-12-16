@@ -5,3 +5,4 @@ uvicorn
 roboflow
 ultralytics
 lap
+ncnn

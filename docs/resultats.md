@@ -2,8 +2,8 @@
 
 ## Dataset : découpage par vidéo
 
-Dataset AI City Challenge Track 5, version 1 de la copie Roboflow (voir `model/dataset.yaml`).
-Découpage refait par vidéo avec `model/split_par_video.py` (graine 42), pour qu'aucune scène ne soit partagée entre deux ensembles.
+Dataset AI City Challenge Track 5, version 1 de la copie Roboflow (voir `model/donnees/dataset.yaml`).
+Découpage refait par vidéo avec `model/split_par_video.py` (graine 42 ; ancien découpage des essais Colab, remplacé par model/donnees/decoupage.csv), pour qu'aucune scène ne soit partagée entre deux ensembles.
 
 | Ensemble | Vidéos | Images | DHelmet | DNoHelmet | motorbike | undefined |
 |---|---|---|---|---|---|---|
@@ -210,7 +210,7 @@ Les seuils de la règle de décision par passage seront réglés sur les prédic
 
 ## Évaluation par passage
 
-Script : model/evaluer_passages.py.
+Script : model/evaluation/evaluer_passages.py.
 Suivi : boîtes reliées d'une image à la suivante par la distance entre centres (au plus 1 hauteur de boîte par image, rapport des hauteurs au plus 1,5, trou de 2 images toléré).
 L'IoU a été abandonné : à 0,4 s d'intervalle, les boîtes étroites d'un même motard ne se recouvrent plus (IoU médian 0,08, distance médiane 0,42 hauteur).
 Passage évaluable : au moins 5 images annotées (environ 2 s de présence). Les passages plus courts sont surtout des motards au bord de l'image (56 % manqués pour 1 image, 9 % pour 5 images et plus).
@@ -240,5 +240,5 @@ Les alertes orphelines (sans conducteur évaluable derrière) viennent probablem
 Accord : part des détections (conf au moins 0,55) retrouvées avec la même classe et un IoU d'au moins 0,5.
 PyTorch recadre déjà les images en 544x960 à la prédiction : la version 16:9 reproduit exactement le système validé.
 Version déployée : NCNN 544x960 (fidélité totale, 44 % de calcul en moins). Choix fait sur ces critères, pas sur les taux d'alerte du test.
-Les temps Kaggle (processeur Intel) ne prédisent pas ceux du Pi (ARM) : mesure à faire avec model/mesurer_vitesse_pi.py.
+Les temps Kaggle (processeur Intel) ne prédisent pas ceux du Pi (ARM) : mesure à faire avec model/deploiement/mesurer_vitesse_pi.py.
 Fichier : helmet_yolo11n_544x960_ncnn_model.zip, Release modele-v1.

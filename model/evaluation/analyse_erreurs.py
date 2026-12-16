@@ -1,5 +1,5 @@
 # analyse_erreurs.py : repère les conducteurs sans casque (DNoHelmet) prédits « avec casque » (DHelmet)
-# Usage : python model/analyse_erreurs.py <best.pt> <dossier_valid> <imgsz> <planche.jpg>
+# Usage : python model/evaluation/analyse_erreurs.py <best.pt> <dossier_valid> <imgsz> <planche.jpg>
 # Affiche les erreurs par vidéo et enregistre une planche de vignettes (2 au plus par vidéo).
 import sys
 from collections import Counter

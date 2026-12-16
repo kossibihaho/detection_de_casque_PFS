@@ -1,5 +1,5 @@
 # decouper_stratifie.py : découpage par vidéo, équilibré en classes et en conditions (phase 3)
-# Usage : python model/decouper_stratifie.py <dataset_propre> <audit_videos.csv> <sortie.csv>
+# Usage : python model/donnees/decouper_stratifie.py <dataset_propre> <audit_videos.csv> <sortie.csv>
 # Produit 6 groupes de vidéos : "test" (figé, 15 %) et 5 plis "fold0" à "fold4" pour
 # l'entraînement, la validation et la validation croisée.
 import csv, random, sys

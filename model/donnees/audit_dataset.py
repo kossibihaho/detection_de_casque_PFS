@@ -1,5 +1,5 @@
 # audit_dataset.py : vérifie l'intégrité du dataset YOLO et produit des statistiques par vidéo
-# Usage : python model/audit_dataset.py <dossier_dataset> <dossier_rapport>
+# Usage : python model/donnees/audit_dataset.py <dossier_dataset> <dossier_rapport>
 # Le dossier dataset contient train/, valid/, test/ (découpage Roboflow, regroupé ici)
 import csv, sys
 from collections import Counter, defaultdict

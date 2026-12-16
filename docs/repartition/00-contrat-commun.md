@@ -86,3 +86,6 @@ Règle de décision par passage, exprimée en durée (à convertir selon la cade
 - au moins 70 % de votes DNoHelmet : « sans casque » ; au plus 30 % : « casque » ; entre les deux : « incertain ».
 Performances attendues (passages d'au moins 2 s) : environ 38 % des motards sans casque reçoivent le message, environ 5 % des motards casqués le reçoivent à tort.
 Suggestion pour le panneau : message ciblé uniquement pour « sans casque », messages généraux de sécurité le reste du temps.
+
+Note d'intégration : l'évaluation a suivi les conducteurs, alors que edge/ suit la moto (ByteTrack) et lui rattache le conducteur par recouvrement. Les paramètres de vote (vote compté, majorité 0,7, undefined exclu, présence classée minimale) se transposent tels quels, mais les performances annoncées ne vaudront pour edge/ qu'après une évaluation de ce pipeline sur les vidéos de test.
+Point de vigilance : à 2 à 4 images/s, un suivi par recouvrement (IoU) risque de couper les passages et de compter deux fois le même motard (constaté à 2,5 images/s sur les conducteurs). À tester avec frame_skip réglé sur la cadence réelle du Pi.
