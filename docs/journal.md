@@ -32,3 +32,12 @@ Points ouverts : le switch ne fournit pas de PoE, un injecteur est nécessaire p
 - Décision : conserver les 4 classes ; `undefined` ne vote pas dans la décision de passage.
 - Découpage refait par vidéo (`model/split_par_video.py`) pour éviter qu'une même scène apparaisse en entraînement et en test.
 - Résultat : 69 vidéos en entraînement (2 781 images), 15 en validation (734), 14 en test (653) ; détail dans `docs/resultats.md`.
+
+## 15/12/2026 : reprise sur Kaggle, phases 1 à 3
+
+Reprise complète de la préparation des données sur Kaggle (2 x Tesla T4, Ultralytics 8.4.239, PyTorch 2.11).
+
+- **Audit** (`model/audit_dataset.py`) : 4 168 images lisibles en 1280 x 720 ; une boîte vide, aucune autre anomalie technique. 29 vidéos sur 98 ne contiennent aucun conducteur sans casque, et 10 vidéos concentrent 35 % des `DNoHelmet`. Les images successives d'une même vidéo sont très proches (environ une image toutes les 0,4 s).
+- **Nettoyage** (`model/nettoyer_dataset.py`) : vidéo 001 exclue (motard non annoté, boîte mal placée) ; boîte vide supprimée. Les vidéos 013, 080 et 099 sont conservées : leurs motos manquantes sont coupées par le bord ou masquées. Résultat : 4 118 images, 97 vidéos.
+- **Découpage** (`model/decouper_stratifie.py`, `model/decoupage.csv`) : 15 vidéos de test figées, et 5 plis de 16 ou 17 vidéos pour l'entraînement, la validation et la validation croisée. Équilibre recherché sur les images, les 4 classes (poids triple pour `DNoHelmet`) et les vidéos à faible contraste ; écart maximal de 2 points sur `DNoHelmet`. Les vidéos difficiles (027, 079, 091, 094, 096) sont réparties entre plusieurs plis.
+- Note : la vidéo 059, désormais dans le groupe `test`, avait été visualisée lors de l'analyse des erreurs sur Colab. Aucune décision n'a été tirée de cette vidéo en particulier ; le risque de biais sur l'évaluation finale est jugé négligeable.
