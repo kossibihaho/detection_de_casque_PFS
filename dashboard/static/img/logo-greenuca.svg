@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 84" role="img" aria-label="GreenUCA, Projet PFS, ENSA Marrakech">
+  <title>GreenUCA · Projet PFS – ENSA Marrakech</title>
+  <g>
+    <path d="M33 76 C32 60 35 46 45 30" fill="none" stroke="#2c8a3c" stroke-width="3" stroke-linecap="round"/>
+    <path d="M43 34 C40 16 52 6 70 3 C72 20 62 32 43 34Z" fill="#3a9a46"/>
+    <path d="M37 54 C37 41 47 33 64 33 C64 47 53 56 37 54Z" fill="#2c8a3c"/>
+    <path d="M31 42 C21 40 16 29 18 15 C29 18 36 29 31 42Z" fill="#4db05a"/>
+    <path d="M31 62 C14 64 3 53 1 40 C17 38 30 46 31 62Z" fill="#2a8439"/>
+  </g>
+  <text x="84" y="46" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="42" font-weight="700" letter-spacing="-1"><tspan fill="#2e9e3f">Green</tspan><tspan fill="#0f3b3f">UCA</tspan></text>
+  <text x="85" y="66" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1d2733">Projet PFS – ENSA MARRAKECH</text>
+  <rect x="85" y="73" width="205" height="2" rx="1" fill="#cfe6d3"/>
+  <rect x="150" y="73" width="75" height="2" rx="1" fill="#3a9a46"/>
+</svg>

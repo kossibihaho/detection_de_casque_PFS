@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Port du casque · GreenUCA</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="app">
+  <nav class="side" aria-label="Sections du tableau de bord">
+    <a class="side-brand" href="#apercu" title="Port du casque" aria-label="Port du casque : début de page">
+      <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <path d="M4 20a12 12 0 0 1 24 0v2H4z" fill="currentColor"/>
+        <path d="M3 25h26" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </a>
+    <ul class="side-nav">
+      <li><a href="#apercu" data-spy="apercu" title="Vue d’ensemble" aria-label="Vue d’ensemble">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg></a></li>
+      <li><a href="#tendances" data-spy="tendances" title="Tendances" aria-label="Tendances">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 17l5-5 4 4 8-9"/><path d="M15 7h5v5"/></svg></a></li>
+      <li><a href="#repartition" data-spy="repartition" title="Taux et créneaux" aria-label="Taux et créneaux">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg></a></li>
+      <li><a href="#recents" data-spy="recents" title="Derniers passages" aria-label="Derniers passages">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></a></li>
+    </ul>
+    <a class="side-export export-link" href="{{ url_for('export_csv') }}" data-base="{{ url_for('export_csv') }}" title="Exporter en CSV" aria-label="Exporter en CSV">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg>
+    </a>
+  </nav>
+
+  <div class="main">
+    <header class="head" id="apercu">
+      <div class="head-logos">
+        <span class="logo-badge"><img src="{{ url_for('static', filename='img/logo-greenuca.svg') }}" alt="GreenUCA, Projet PFS, ENSA Marrakech"></span>
+        <span class="logo-badge"><img class="logo-ensa" src="{{ url_for('static', filename='img/logo-ensa.png') }}" alt="École nationale des sciences appliquées, Marrakech"></span>
+      </div>
+      <div class="greet">
+        <h1>Bienvenue sur GreenUCA !</h1>
+        <p class="sub">Votre espace de suivi du port du casque </p>
+        <p class="period" id="period-label">&nbsp;</p>
+      </div>
+      <div class="head-tools">
+        <label class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          <span class="sr">Filtrer les derniers passages</span>
+          <input type="search" id="search" placeholder="Filtrer…" autocomplete="off">
+        </label>
+        <p id="live" class="live" data-state="unknown"><span class="dot" aria-hidden="true"></span><span id="live-text">Chargement…</span></p>
+        <p id="alerts" class="alerts" data-count="0" title="Aucune alerte">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M10 21h4"/></svg>
+          <span id="alert-count" aria-live="polite">0</span><span class="sr"> alerte(s)</span>
+        </p>
+        <div class="user">
+          <span class="avatar" aria-hidden="true">{{ (user or 'A')[0]|upper }}</span>
+          {% if login_required %}
+          <form method="post" action="{{ url_for('logout') }}" class="logout">
+            <span class="who">Connecté : {{ user }}</span>
+            <button type="submit" class="link">Se déconnecter</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+    </header>
+
+    <div id="status" class="sysbar" aria-live="polite" aria-label="État du système"></div>
+    <p id="clock-warning" class="warning" role="alert" hidden></p>
+
+    <form id="filters" class="filters" aria-label="Période affichée">
+      <div class="presets" role="group" aria-label="Périodes prédéfinies">
+        <button type="button" data-preset="today" aria-pressed="false">Aujourd’hui</button>
+        <button type="button" data-preset="7d" aria-pressed="true">7 jours</button>
+        <button type="button" data-preset="30d" aria-pressed="false">30 jours</button>
+        <button type="button" data-preset="all" aria-pressed="false">Tout</button>
+      </div>
+      <div class="custom">
+        <label>Du <input type="date" id="debut"></label>
+        <label>au <input type="date" id="fin"></label>
+        <button type="submit" class="apply">Appliquer</button>
+      </div>
+      <a id="export" class="export export-link" href="{{ url_for('export_csv') }}" data-base="{{ url_for('export_csv') }}">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg>
+        Exporter en CSV
+      </a>
+    </form>
+    <p id="form-error" class="error" role="alert" hidden></p>
+
+    <main id="content">
+      <h2 class="section-title">Vue d’ensemble</h2>
+      <section class="kpis" aria-label="Chiffres clés">
+        <article class="kpi">
+          <span class="ring c-blue" id="ring-today"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+          <div><p class="value" id="kpi-today">–</p><h3>Aujourd’hui</h3><p class="note" id="kpi-today-note">depuis minuit</p></div>
+        </article>
+        <article class="kpi">
+          <span class="ring c-slate" id="ring-total"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          <div><p class="value" id="kpi-total">–</p><h3>Sur la période</h3><p class="note" id="kpi-total-note">passages</p></div>
+        </article>
+        <article class="kpi">
+          <span class="ring c-blue" id="ring-helmet"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 13l4 4 10-10"/></svg></span>
+          <div><p class="value" id="kpi-helmet">–</p><h3>Avec casque</h3><p class="note" id="kpi-helmet-note">sur la période</p></div>
+        </article>
+        <article class="kpi">
+          <span class="ring c-orange" id="ring-no"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7L7 17"/></svg></span>
+          <div><p class="value" id="kpi-no">–</p><h3>Sans casque</h3><p class="note" id="kpi-no-note">sur la période</p></div>
+        </article>
+        <article class="kpi">
+          <span class="ring c-gray" id="ring-uncertain"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg></span>
+          <div><p class="value" id="kpi-uncertain">–</p><h3>Incertains</h3><p class="note" id="kpi-uncertain-note">sur la période</p></div>
+        </article>
+      </section>
+
+      <div class="row row-trend" id="tendances">
+        <section class="card" aria-labelledby="t-day">
+          <div class="card-head">
+            <div>
+              <h2 id="t-day">Passages par jour</h2>
+              <p class="hint">Évolution jour après jour sur la période.</p>
+            </div>
+            <ul class="legend" aria-label="Légende">
+              <li><span class="key s-helmet"></span>Avec casque</li>
+              <li><span class="key s-no-helmet"></span>Sans casque</li>
+              <li><span class="key s-uncertain"></span>Incertain</li>
+            </ul>
+          </div>
+          <div class="chart" id="chart-day"></div>
+          <details class="table-view" id="table-day">
+            <summary>Voir les données en tableau</summary>
+            <div class="table-wrap"><table></table></div>
+          </details>
+        </section>
+
+        <section class="card" aria-labelledby="t-gauge" id="repartition">
+          <div class="card-head">
+            <div>
+              <h2 id="t-gauge">Taux de port du casque</h2>
+              <p class="hint">Passages jugés, incertains exclus.</p>
+            </div>
+          </div>
+          <div class="chart chart-gauge" id="chart-gauge"></div>
+          <ul class="share-list" id="share-list" aria-label="Répartition chiffrée"></ul>
+        </section>
+      </div>
+
+      <div class="row row-hour">
+        <section class="card" aria-labelledby="t-slots">
+          <div class="card-head">
+            <div>
+              <h2 id="t-slots">Casque par créneau</h2>
+              <p class="hint">Part de passages avec casque, selon le moment de la journée.</p>
+            </div>
+          </div>
+          <ul class="slots" id="slots"></ul>
+        </section>
+
+        <section class="card" aria-labelledby="t-hour">
+          <div class="card-head">
+            <div>
+              <h2 id="t-hour">Passages par heure</h2>
+              <p class="hint">Cumul sur la période, selon l’heure de la journée.</p>
+            </div>
+            <ul class="legend" aria-label="Légende">
+              <li><span class="key s-helmet"></span>Avec casque</li>
+              <li><span class="key s-no-helmet"></span>Sans casque</li>
+              <li><span class="key s-uncertain"></span>Incertain</li>
+            </ul>
+          </div>
+          <div class="chart" id="chart-hour"></div>
+          <details class="table-view" id="table-hour">
+            <summary>Voir les données en tableau</summary>
+            <div class="table-wrap"><table></table></div>
+          </details>
+        </section>
+      </div>
+
+      <div class="row row-recent" id="recents">
+        <section class="card" aria-labelledby="t-recent">
+          <div class="card-head">
+            <div>
+              <h2 id="t-recent">Derniers passages</h2>
+              <p class="hint">Les 20 détections les plus récentes, mises à jour toutes les 15 secondes.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="recent" id="recent">
+              <thead>
+                <tr>
+                  <th scope="col">Heure</th>
+                  <th scope="col">Statut</th>
+                  <th scope="col" class="num">Confiance</th>
+                  <th scope="col" class="num">Images</th>
+                  <th scope="col">Caméra</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p class="empty" id="recent-empty" hidden>Aucun passage enregistré pour le moment.</p>
+          <p class="empty" id="recent-none" hidden>Aucun passage ne correspond à ce filtre.</p>
+        </section>
+
+        <section class="card" aria-labelledby="t-insights">
+          <div class="card-head">
+            <div>
+              <h2 id="t-insights">Points clés</h2>
+              <p class="hint">Calculés sur la période affichée.</p>
+            </div>
+          </div>
+          <dl class="insights" id="insights"></dl>
+        </section>
+      </div>
+    </main>
+    <footer class="foot">Projet PFS · ENSA Marrakech · GreenUCA </footer>
+  </div>
+</div>
+
+  <script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
+  <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+</body>
+</html>

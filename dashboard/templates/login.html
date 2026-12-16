@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connexion · Port du casque</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="login-page">
+  <div class="login-bg" aria-hidden="true"></div>
+
+  <header class="login-logos">
+    <span class="logo-badge"><img src="{{ url_for('static', filename='img/logo-greenuca.svg') }}" alt="GreenUCA, Projet PFS, ENSA Marrakech"></span>
+    <span class="logo-badge"><img class="logo-ensa" src="{{ url_for('static', filename='img/logo-ensa.png') }}" alt="École nationale des sciences appliquées, Marrakech"></span>
+  </header>
+
+  <div class="login-wrap">
+    <main class="login">
+      <svg class="login-leaf" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <path d="M24 44 C23 34 25 26 31 18" fill="none" stroke="#1f7a37" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M30 20 C27 9 34 3 44 2 C45 12 40 19 30 20Z" fill="#2f9a47"/>
+        <path d="M26 31 C26 23 32 18 41 18 C41 27 35 32 26 31Z" fill="#1f7a37"/>
+        <path d="M22 25 C15 24 12 17 13 9 C20 11 24 17 22 25Z" fill="#4db05a"/>
+        <path d="M22 37 C12 38 6 31 4 23 C14 22 21 27 22 37Z" fill="#1c7132"/>
+      </svg>
+      <h1>Port du casque</h1>
+      <p class="sub">Connectez-vous pour voir le tableau de bord.</p>
+      <form method="post" action="{{ url_for('login') }}" class="login-form">
+        <label for="username"><svg class="lab-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c.8-5 4.4-7 8.5-7s7.7 2 8.5 7z"/></svg>Identifiant</label>
+        <div class="field">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c.8-5 4.4-7 8.5-7s7.7 2 8.5 7z"/></svg>
+          <input id="username" name="username" type="text" autocomplete="username" autofocus required>
+        </div>
+        <label for="password"><svg class="lab-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M7 10V7.5a5 5 0 0 1 10 0V10h.5a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19.5v-8A1.5 1.5 0 0 1 6.5 10H7zm2 0h6V7.5a3 3 0 0 0-6 0V10z"/></svg>Mot de passe</label>
+        <div class="field">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M7 10V7.5a5 5 0 0 1 10 0V10h.5a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19.5v-8A1.5 1.5 0 0 1 6.5 10H7zm2 0h6V7.5a3 3 0 0 0-6 0V10z"/></svg>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+          <button type="button" class="eye" id="eye" hidden aria-label="Afficher le mot de passe" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg>
+          </button>
+        </div>
+        {% if erreur %}<p class="error" role="alert">{{ erreur }}</p>{% endif %}
+        <button type="submit" class="apply">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M4 12h11m0 0l-4-4m4 4l-4 4"/></svg>
+          Se connecter
+        </button>
+      </form>
+      <svg class="login-leaf login-leaf-bottom" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <path d="M24 44 C23 34 25 26 31 18" fill="none" stroke="#1f7a37" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M30 20 C27 9 34 3 44 2 C45 12 40 19 30 20Z" fill="#2f9a47"/>
+        <path d="M26 31 C26 23 32 18 41 18 C41 27 35 32 26 31Z" fill="#1f7a37"/>
+        <path d="M22 25 C15 24 12 17 13 9 C20 11 24 17 22 25Z" fill="#4db05a"/>
+        <path d="M22 37 C12 38 6 31 4 23 C14 22 21 27 22 37Z" fill="#1c7132"/>
+      </svg>
+    </main>
+  </div>
+
+  <div class="login-foot" aria-hidden="true">
+    <svg class="wave" viewBox="0 0 1440 120" preserveAspectRatio="none" focusable="false">
+      <path d="M0 52 C240 8 480 24 720 54 C960 84 1200 90 1440 34 L1440 120 L0 120Z" fill="#1f8a3d" opacity=".55"/>
+      <path d="M0 80 C260 50 520 50 760 76 C1000 102 1220 102 1440 68 L1440 120 L0 120Z" fill="#0f4d2a"/>
+    </svg>
+  </div>
+
+  <script src="{{ url_for('static', filename='login.js') }}"></script>
+</body>
+</html>
