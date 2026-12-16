@@ -147,7 +147,7 @@ def apparier(vrais, predits, iou_min=0.5):
     return lien
 
 
-def preparer(verite, predictions, conf_min):
+def preparer(verite, predictions, conf_min, longueur_min=1):
     """Suivi et appariement pour un seuil de confiance (étape coûteuse, une fois par seuil).
 
     Renvoie [(étiquette vraie, passage prédit ou None)] et les passages prédits sans vrai passage.
@@ -159,7 +159,7 @@ def preparer(verite, predictions, conf_min):
         lien = apparier(vrais, predits)
         for i, v in enumerate(vrais):
             etiquette = etiquette_verite(v)
-            if etiquette is not None:
+            if etiquette is not None and len(v) >= longueur_min:  # passages trop courts écartés
                 couples.append((etiquette, predits[lien[i]] if i in lien else None))
         utilises = set(lien.values())
         orphelins += [p for j, p in enumerate(predits) if j not in utilises]
