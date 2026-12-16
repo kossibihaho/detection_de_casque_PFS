@@ -67,11 +67,21 @@ def predire(modele, dossier_images, imgsz=960):
     return predictions
 
 
-def suivre(images_video, conf_min=0.0, iou_min=0.2, trou_max=2):
+RAPPORT_ASPECT = 1280 / 720   # x normalisé par la largeur, y par la hauteur : on remet x à l'échelle de y
+
+
+def centre_hauteur(b):
+    """Centre (en unités de hauteur d'image) et hauteur d'une boîte normalisée."""
+    return (b[0] + b[2]) / 2 * RAPPORT_ASPECT, (b[1] + b[3]) / 2, b[3] - b[1]
+
+
+def suivre(images_video, conf_min=0.0, dist_max=1.0, trou_max=2):
     """Relie les boîtes d'une vidéo en passages : liste de {numero: detection}.
 
-    Association gloutonne : les paires (passage, boîte) au plus fort IoU sont liées en premier.
-    trou_max : nombre d'images manquantes tolérées dans un passage.
+    Critère : distance entre les centres, en hauteurs de boîte, par image écoulée.
+    L'IoU ne convient pas : à 0,4 s d'intervalle, un motard proche de la caméra se décale
+    de plus que sa largeur et ses boîtes successives ne se recouvrent plus.
+    Deux boîtes de tailles trop différentes (rapport des hauteurs > 1,5) ne sont pas reliées.
     """
     passages = []
     for numero in sorted(images_video):
@@ -79,14 +89,19 @@ def suivre(images_video, conf_min=0.0, iou_min=0.2, trou_max=2):
         candidats = []
         for i, p in enumerate(passages):
             derniere = max(p)
-            if numero - derniere > trou_max + 1:
+            ecart = numero - derniere
+            if ecart > trou_max + 1:
                 continue  # passage terminé
+            x1, y1, h1 = centre_hauteur(p[derniere][2])
             for j, d in enumerate(detections):
-                recouvrement = iou(p[derniere][2], d[2])
-                if recouvrement >= iou_min:
-                    candidats.append((recouvrement, i, j))
+                x2, y2, h2 = centre_hauteur(d[2])
+                if max(h1, h2) > 1.5 * min(h1, h2):
+                    continue  # tailles incompatibles : sans doute deux personnes différentes
+                distance = ((x1 - x2) ** 2 + (y1 - y2) ** 2) ** 0.5 / ((h1 + h2) / 2) / ecart
+                if distance <= dist_max:
+                    candidats.append((distance, i, j))
         pris_p, pris_d = set(), set()
-        for _, i, j in sorted(candidats, reverse=True):
+        for _, i, j in sorted(candidats):  # les liaisons les plus courtes d'abord
             if i not in pris_p and j not in pris_d:
                 passages[i][numero] = detections[j]
                 pris_p.add(i)
