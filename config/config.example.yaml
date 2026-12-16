@@ -8,9 +8,9 @@ camera:
 model:
   # Modèle exporté au format NCNN (dossier produit par model/export.py)
   # Non versionné dans Git : à récupérer dans les Releases GitHub du dépôt, puis à placer dans models/
-  path: models/helmet_yolo11n_ncnn_model
-  imgsz: 640                # taille d'entrée, à ajuster après les mesures sur le Pi
-  conf: 0.25                # seuil de confiance minimal d'une détection
+  path: models/helmet_yolo11n_544x960_ncnn_model
+  imgsz: [544, 960]       # 16:9, modèle NCNN déployé (voir docs/resultats.md)
+  conf: 0.55                # seuil de confiance minimal d'une détection
   classes: [DHelmet, DNoHelmet, motorbike, undefined]  # ordre du dataset, voir docs/dataset.md
 
 edge:

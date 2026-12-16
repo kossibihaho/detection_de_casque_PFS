@@ -229,3 +229,16 @@ Réglage retenu : conf 0,55, au moins 2 images classées, majorité 70 %.
 Intervalles de Wilson à 95 %. Le test confirme la validation, qui reste l'estimation la plus précise.
 En validation, 34 % des vrais sans casque (passages longs) sont jugés casque sur tout le passage : l'erreur dépend de la personne (cheveux foncés vus de dos), le vote ne peut donc pas la corriger.
 Les alertes orphelines (sans conducteur évaluable derrière) viennent probablement des passagers (40 % des undefined prédits DNoHelmet) et de passages coupés.
+
+## Export NCNN pour le Raspberry Pi
+
+| Version | Calcul | Accord avec PyTorch (test) | Temps CPU Kaggle |
+|---|---|---|---|
+| NCNN 960x960 | 14,9 GFLOPs | 92 % | 202 ms |
+| NCNN 544x960 | 8,4 GFLOPs | 100 % | 115 ms |
+
+Accord : part des détections (conf au moins 0,55) retrouvées avec la même classe et un IoU d'au moins 0,5.
+PyTorch recadre déjà les images en 544x960 à la prédiction : la version 16:9 reproduit exactement le système validé.
+Version déployée : NCNN 544x960 (fidélité totale, 44 % de calcul en moins). Choix fait sur ces critères, pas sur les taux d'alerte du test.
+Les temps Kaggle (processeur Intel) ne prédisent pas ceux du Pi (ARM) : mesure à faire avec model/mesurer_vitesse_pi.py.
+Fichier : helmet_yolo11n_544x960_ncnn_model.zip, Release modele-v1.
