@@ -53,10 +53,10 @@ def lire_verite(dossier_images):
     return verite
 
 
-def predire(modele, dossier_images, imgsz=960):
+def predire(modele, dossier_images, imgsz=960, batch=16):
     """Détections gardées dès conf 0,10 : le vrai seuil est appliqué plus tard, pendant le réglage."""
     predictions = defaultdict(dict)
-    for r in modele.predict(dossier_images, imgsz=imgsz, conf=0.10, batch=16, stream=True, verbose=False):
+    for r in modele.predict(dossier_images, imgsz=imgsz, conf=0.10, batch=batch, stream=True, verbose=False):
         video, numero = video_et_numero(r.path)
         b = r.boxes
         predictions[video][numero] = [
