@@ -1,7 +1,9 @@
 camera:
+  id: cam01                 # identifiant de la caméra, repris dans chaque événement
   source: file              # "file" pour les tests, "rtsp" pour la vraie caméra
   video_path: simulation/sample.mp4
   rtsp_url: rtsp://USER:PASSWORD@IP_CAMERA:554/Streaming/Channels/102  # 102 = sous-flux
+  reconnect_delay: 5        # secondes d'attente avant de se reconnecter après une coupure
 
 model:
   # Modèle exporté au format NCNN (dossier produit par model/export.py)
@@ -10,6 +12,19 @@ model:
   imgsz: 640                # taille d'entrée, à ajuster après les mesures sur le Pi
   conf: 0.25                # seuil de confiance minimal d'une détection
   classes: [DHelmet, DNoHelmet, motorbike, undefined]  # ordre du dataset, voir docs/dataset.md
+
+edge:
+  # Noms des classes utilisées par le comptage et la décision
+  # Avec le modèle générique yolo11n.pt : moto_class: motorcycle (et classes: [motorcycle] dans model)
+  moto_class: motorbike
+  helmet_class: DHelmet
+  no_helmet_class: DNoHelmet
+  line: [[0.7, 0.65], [0.7, 1.0]]  # segment de comptage : 2 points (x, y) en fraction de l'image
+  min_votes: 3              # nombre minimal de votes pour trancher, sinon "uncertain"
+  decision_threshold: 0.6   # part minimale des votes (pondérés par la confiance) pour trancher
+  min_overlap: 0.3          # part du conducteur qui doit recouvrir la moto pour lui être rattaché
+  frame_skip: 1             # 1 = toutes les images, 3 = une image sur trois (simulation du Pi)
+  events_file: data/events.jsonl  # événements écrits en JSON, un par ligne
 
 led:
   mode: simulator           # "simulator" ou "real"
