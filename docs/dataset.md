@@ -1,6 +1,6 @@
 # Dataset : téléchargement et préparation
 
-Le modèle est entraîné sur une copie Roboflow du dataset du **AI City Challenge, Track 5** (détection du non-port du casque). Les images ne sont pas stockées dans ce dépôt : chaque membre les télécharge, puis les découpe avec nos scripts. Grâce à une graine fixe, tout le monde obtient exactement les mêmes ensembles.
+Le modèle est entraîné sur une copie Roboflow du dataset du **AI City Challenge, Track 5** (détection du non-port du casque). Les images ne sont pas stockées dans ce dépôt : chaque membre télécharge le dataset, puis le nettoie et le découpe avec nos scripts. Le découpage étant figé dans `model/donnees/decoupage.csv`, tout le monde obtient exactement les mêmes ensembles.
 
 ## Source
 
@@ -88,5 +88,5 @@ Le notebook `model/entrainement_kaggle.ipynb` enchaîne toutes ces étapes. La c
 |---|---|
 | `définis d'abord la variable ROBOFLOW_API_KEY` | Refaire `export ROBOFLOW_API_KEY="votre_cle"` dans le terminal en cours |
 | `data/ai-city-v1 existe déjà` | Le dataset est déjà téléchargé ; le supprimer pour le retélécharger |
-| `data/ai-city-v1-split existe déjà` | Supprimer ce dossier avant de relancer le découpage |
+| `data/ai-city-clean` existe déjà | Le dataset est déjà nettoyé ; le supprimer pour refaire le nettoyage |
 | `ModuleNotFoundError: No module named 'roboflow'` | Lancer `pip install -r requirements.txt` |
