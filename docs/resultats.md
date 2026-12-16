@@ -175,3 +175,20 @@ E1 (poids de classes), E2 (640) et E3 (dégradations) n'apportent aucun gain mes
 L'écart entre graines atteint 0,10 sur DNoHelmet pour une même configuration : sur un seul pli, seul un changement important serait détectable.
 Configuration retenue : la référence (YOLO11n, 960, augmentations par défaut).
 Étape suivante : validation croisée sur les 5 plis pour estimer la performance et fixer le nombre d'époques de l'entraînement final.
+
+## Validation croisée sur 5 plis (configuration de référence, graine 0)
+
+| Pli | DHelmet | DNoHelmet | motorbike | undefined | all | Meilleure époque |
+|---|---|---|---|---|---|---|
+| 0 | 0,719 | 0,570 | 0,927 | 0,445 | 0,665 | 14 |
+| 1 | 0,710 | 0,601 | 0,797 | 0,465 | 0,643 | 24 |
+| 2 | 0,773 | 0,336 | 0,862 | 0,579 | 0,637 | 17 |
+| 3 | 0,779 | 0,607 | 0,909 | 0,341 | 0,659 | 17 |
+| 4 | 0,595 | 0,419 | 0,802 | 0,536 | 0,588 | 22 |
+| Moyenne | 0,715 | 0,507 | 0,859 | 0,473 | 0,638 | |
+| Écart-type | 0,074 | 0,122 | 0,060 | 0,091 | 0,030 | |
+
+Performance estimée par image : DNoHelmet mAP50 = 0,51 ± 0,12, global 0,64 ± 0,03.
+L'écart entre plis (0,12) dépasse l'écart entre graines (0,06 à 0,10) : la performance dépend d'abord des vidéos.
+Plis 2 et 4 difficiles : précision DNoHelmet proche de 0,38 (faux « sans casque »).
+Entraînement final : 82 vidéos, même plan (epochs=100), sans validation, checkpoint de l'époque choisie sur la courbe moyenne des plis.
