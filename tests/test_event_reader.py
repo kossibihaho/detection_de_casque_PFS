@@ -2,6 +2,9 @@
 import json
 import tempfile
 import unittest
+import threading
+import time
+
 from pathlib import Path
 from unittest.mock import Mock
 
@@ -58,6 +61,133 @@ class TestEventReader(unittest.TestCase):
         self.reader.stop()
 
         self.assertFalse(self.reader.running)
+
+    def test_callback_error_does_not_crash(self):
+        callback = Mock(
+            side_effect=RuntimeError("Erreur de traitement")
+        )
+        reader = EventReader("data/events.jsonl", callback)
+
+        reader.process_line('{"status": "helmet"}')
+
+        callback.assert_called_once()
+
+    def test_incomplete_json_is_not_processed(self):
+        event = {"status": "no_helmet"}
+        line = json.dumps(event)
+
+        self.reader.process_line(line[:10])
+
+        self.callback.assert_not_called()
+
+    def test_truncation_detection(self):
+        self.reader.position = 100
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = Path(temp_dir) / "events.jsonl"
+            path.write_text(
+                '{"status": "helmet"}\n',
+                encoding="utf-8"
+            )
+
+            self.reader.file_path = path
+            self.reader.file_signature = (
+                path.stat().st_dev,
+                path.stat().st_ino
+            )
+
+            self.assertLess(
+                path.stat().st_size,
+                self.reader.position
+            )
+
+    def test_follow_reads_new_event(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = Path(temp_dir) / "events.jsonl"
+            path.write_text("", encoding="utf-8")
+
+            callback = Mock()
+            reader = EventReader(
+                path,
+                callback,
+                poll_interval=0.05
+            )
+
+            thread = threading.Thread(target=reader.follow)
+            thread.start()
+
+            try:
+                time.sleep(0.15)
+
+                event = {
+                    "status": "helmet",
+                    "track_id": 1
+                }
+
+                with path.open("a", encoding="utf-8") as file:
+                    file.write(json.dumps(event) + "\n")
+                    file.flush()
+
+                deadline = time.monotonic() + 2
+
+                while (
+                    not callback.called
+                    and time.monotonic() < deadline
+                ):
+                    time.sleep(0.05)
+
+                callback.assert_called_once_with(event)
+
+            finally:
+                reader.stop()
+                thread.join(timeout=2)
+
+            self.assertFalse(thread.is_alive())
+
+    def test_follow_waits_for_complete_line(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = Path(temp_dir) / "events.jsonl"
+            path.write_text("", encoding="utf-8")
+
+            callback = Mock()
+            reader = EventReader(
+                path,
+                callback,
+                poll_interval=0.05
+            )
+
+            thread = threading.Thread(target=reader.follow)
+            thread.start()
+
+            try:
+                time.sleep(0.15)
+
+                with path.open("a", encoding="utf-8") as file:
+                    file.write('{"status": "helmet"')
+                    file.flush()
+
+                time.sleep(0.2)
+
+                callback.assert_not_called()
+
+                with path.open("a", encoding="utf-8") as file:
+                    file.write('}\n')
+                    file.flush()
+
+                deadline = time.monotonic() + 2
+
+                while not callback.called and time.monotonic() < deadline:
+                    time.sleep(0.05)
+
+                callback.assert_called_once_with(
+                    {"status": "helmet"}
+                )
+
+            finally:
+                reader.stop()
+                thread.join(timeout=2)
+
+            self.assertFalse(thread.is_alive())
 
 
 if __name__ == "__main__":
