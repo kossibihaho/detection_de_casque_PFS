@@ -207,3 +207,25 @@ Toutes les classes restent dans la fourchette de la validation croisée : l'esti
 Matrice de confusion (par vraie classe) : 70 % des DNoHelmet bien détectés, 10 % pris pour DHelmet, 13 % manqués.
 Point faible : 23 % des DHelmet et 40 % des undefined sont prédits DNoHelmet, d'où une précision DNoHelmet de 0,32 par image.
 Les seuils de la règle de décision par passage seront réglés sur les prédictions des plis de validation, jamais sur le test.
+
+## Évaluation par passage
+
+Script : model/evaluer_passages.py.
+Suivi : boîtes reliées d'une image à la suivante par la distance entre centres (au plus 1 hauteur de boîte par image, rapport des hauteurs au plus 1,5, trou de 2 images toléré).
+L'IoU a été abandonné : à 0,4 s d'intervalle, les boîtes étroites d'un même motard ne se recouvrent plus (IoU médian 0,08, distance médiane 0,42 hauteur).
+Passage évaluable : au moins 5 images annotées (environ 2 s de présence). Les passages plus courts sont surtout des motards au bord de l'image (56 % manqués pour 1 image, 9 % pour 5 images et plus).
+
+### Réglage sur les 5 plis de validation (modèle de chaque pli sur sa propre validation)
+
+Critère fixé avant le réglage : fausses alertes au plus 5 % des passages casqués, puis taux d'alerte maximal.
+Réglage retenu : conf 0,55, au moins 2 images classées, majorité 70 %.
+
+| Indicateur | Validation | Test |
+|---|---|---|
+| Sans casque alertés | 38 % [29 à 48 %] (36/94) | 57 % [33 à 79 %] (8/14) |
+| Casqués accusés à tort | 4,9 % [2,7 à 8,5 %] (11/226) | 6,2 % [2,1 à 17 %] (3/48) |
+| Précision des alertes | 39 % | 35 % |
+
+Intervalles de Wilson à 95 %. Le test confirme la validation, qui reste l'estimation la plus précise.
+En validation, 34 % des vrais sans casque (passages longs) sont jugés casque sur tout le passage : l'erreur dépend de la personne (cheveux foncés vus de dos), le vote ne peut donc pas la corriger.
+Les alertes orphelines (sans conducteur évaluable derrière) viennent probablement des passagers (40 % des undefined prédits DNoHelmet) et de passages coupés.
