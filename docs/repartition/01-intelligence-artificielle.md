@@ -1,6 +1,6 @@
 # 1. Intelligence artificielle
 
-**Responsable :** à compléter
+**Responsable :** Kossi
 **Dossier :** `model/`
 
 ## Objectif
