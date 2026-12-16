@@ -192,3 +192,18 @@ Performance estimée par image : DNoHelmet mAP50 = 0,51 ± 0,12, global 0,64 ± 
 L'écart entre plis (0,12) dépasse l'écart entre graines (0,06 à 0,10) : la performance dépend d'abord des vidéos.
 Plis 2 et 4 difficiles : précision DNoHelmet proche de 0,38 (faux « sans casque »).
 Entraînement final : 82 vidéos, même plan (epochs=100), sans validation, checkpoint de l'époque choisie sur la courbe moyenne des plis.
+
+## Évaluation finale sur le test (15 vidéos, une seule fois)
+
+| Classe | P | R | mAP50 | Validation croisée |
+|---|---|---|---|---|
+| DHelmet | 0,816 | 0,681 | 0,777 | 0,715 ± 0,074 |
+| DNoHelmet | 0,320 | 0,605 | 0,443 | 0,507 ± 0,122 |
+| motorbike | 0,813 | 0,835 | 0,866 | 0,859 ± 0,060 |
+| undefined | 0,588 | 0,370 | 0,454 | 0,473 ± 0,091 |
+| all |  |  | 0,635 | 0,638 ± 0,031 |
+
+Toutes les classes restent dans la fourchette de la validation croisée : l'estimation était fiable.
+Matrice de confusion (par vraie classe) : 70 % des DNoHelmet bien détectés, 10 % pris pour DHelmet, 13 % manqués.
+Point faible : 23 % des DHelmet et 40 % des undefined sont prédits DNoHelmet, d'où une précision DNoHelmet de 0,32 par image.
+Les seuils de la règle de décision par passage seront réglés sur les prédictions des plis de validation, jamais sur le test.
