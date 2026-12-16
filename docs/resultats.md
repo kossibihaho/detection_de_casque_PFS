@@ -156,4 +156,22 @@ Copies ajoutées : sombre 935, brume 908, flou 880, soit 5446 images d'entraîne
 Rappel DNoHelmet : 0,513 vers 0,629. Meilleure époque : 14, durée 47 min.
 Gain de 0,028 sur DNoHelmet, inférieur au seuil de 0,06 pour une seule graine.
 Biais possible : deux fois plus d'itérations par époque.
-Décision : en attente de la graine 1.
+Décision : rejeté après la graine 1 (voir ci-dessous).
+
+## E3 : confirmation avec la graine 1
+
+| DNoHelmet mAP50 | Graine 0 | Graine 1 | Moyenne |
+|---|---|---|---|
+| Référence | 0,570 | 0,633 | 0,602 |
+| E3 | 0,598 | 0,501 | 0,550 |
+
+Global graine 1 : 0,643 contre 0,679 pour la référence. Rappel DNoHelmet : 0,380.
+Meilleure époque : 28, durée 1 h 06 (cache disque désactivé faute de place, sans effet sur le résultat).
+Décision : rejeté. Le gain observé avec la graine 0 était dû au hasard.
+
+## Bilan des expériences sur le pli 0
+
+E1 (poids de classes), E2 (640) et E3 (dégradations) n'apportent aucun gain mesurable.
+L'écart entre graines atteint 0,10 sur DNoHelmet pour une même configuration : sur un seul pli, seul un changement important serait détectable.
+Configuration retenue : la référence (YOLO11n, 960, augmentations par défaut).
+Étape suivante : validation croisée sur les 5 plis pour estimer la performance et fixer le nombre d'époques de l'entraînement final.
