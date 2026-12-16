@@ -1,6 +1,6 @@
 # Dataset : téléchargement et préparation
 
-Le modèle est entraîné sur une copie Roboflow du dataset du **AI City Challenge, Track 5** (détection du non-port du casque). Les images ne sont pas stockées dans ce dépôt : chaque membre les télécharge, puis les découpe avec nos scripts. Grâce à une graine fixe, tout le monde obtient exactement les mêmes ensembles.
+Le modèle est entraîné sur une copie Roboflow du dataset du **AI City Challenge, Track 5** (détection du non-port du casque). Les images ne sont pas stockées dans ce dépôt : chaque membre télécharge le dataset, puis le nettoie et le découpe avec nos scripts. Le découpage étant figé dans `model/donnees/decoupage.csv`, tout le monde obtient exactement les mêmes ensembles.
 
 ## Source
 
@@ -40,7 +40,7 @@ Depuis la racine du projet, dans Git Bash :
 ```bash
 pip install -r requirements.txt
 export ROBOFLOW_API_KEY="votre_cle"
-python model/telecharger_dataset.py
+python model/donnees/telecharger_dataset.py
 ```
 
 Sous PowerShell, la deuxième ligne devient : `$env:ROBOFLOW_API_KEY="votre_cle"`.
@@ -49,49 +49,32 @@ La variable n'existe que pour la session en cours : il faut la redéfinir après
 
 **Sans clé API (méthode manuelle)** : ouvrir le [lien de la version 1](https://universe.roboflow.com/thesis-dataset-dxaoy/ai-city-challenge/dataset/1), cliquer sur **Download Dataset**, choisir **Download dataset**, le format **YOLOv11**, puis **Download zip to computer**. Décompresser ensuite l'archive dans `data/ai-city-v1/`.
 
-## Étape 3 : découper par vidéo
+## Étape 3 : nettoyer et construire un pli
 
 ```bash
-python model/split_par_video.py data/ai-city-v1 data/ai-city-v1-split
+python model/donnees/nettoyer_dataset.py data/ai-city-v1 data/ai-city-clean
+python model/donnees/construire_fold.py data/ai-city-clean model/donnees/decoupage.csv 0 data/fold0
 ```
 
-Le découpage de Roboflow mélange des images d'une même vidéo entre l'entraînement et le test, ce qui gonfle les résultats. Ce script répartit des vidéos entières (70 / 15 / 15 %), avec la graine 42.
+Le nettoyage exclut la vidéo 001 (annotations erronées) et supprime les boîtes vides : il reste 4118 images de 97 vidéos.
 
-Il crée `data/ai-city-v1-split/` avec :
-- `train/`, `valid/`, `test/` : images et annotations ;
-- `data.yaml` : configuration à donner à Ultralytics, avec un chemin absolu ;
-- `videos_par_ensemble.txt` : la liste des vidéos de chaque ensemble.
+Le découpage est figé dans `model/donnees/decoupage.csv`, produit une seule fois par `model/donnees/decouper_stratifie.py` (graine 42) : 15 vidéos de test, jamais utilisées avant l'évaluation finale, et 5 plis de 16 ou 17 vidéos, équilibrés en classes. Les images d'une même vidéo restent toujours dans le même groupe.
+
+`construire_fold.py` crée `data/foldK/` avec des liens vers les images : `train/` (les 4 autres plis), `valid/` (le pli K), `test/`, et un `data.yaml` à chemin absolu.
 
 ## Étape 4 : vérifier
 
-Le script doit afficher exactement :
-98 vidéos trouvées
+Pour le pli 0, le script doit afficher :
 
-train : 69 vidéos, 2781 images | DHelmet 4502, DNoHelmet 1894, motorbike 6645, undefined 1166
-valid : 15 vidéos, 734 images | DHelmet 1226, DNoHelmet 488, motorbike 1812, undefined 368
-test : 14 vidéos, 653 images | DHelmet 1400, DNoHelmet 507, motorbike 2238, undefined 653
-
-Puis :
-
-```bash
-cat data/ai-city-v1-split/data.yaml
 ```
-
-doit afficher `nc: 4` et `names: ['DHelmet', 'DNoHelmet', 'motorbike', 'undefined']`.
+Pli 0 : 2723 images train, 773 valid, 622 test
+```
 
 Des chiffres différents signifient une mauvaise version du dataset ou un dossier `data/ai-city-v1/` incomplet.
 
-## Utilisation sur Google Colab
+## Utilisation sur Kaggle
 
-Dans un notebook, définir la clé de façon sécurisée, avec l'icône de clé (Secrets) dans la barre latérale de Colab : ajouter un secret nommé `ROBOFLOW_API_KEY`, puis :
-
-```python
-import os
-from google.colab import userdata
-os.environ["ROBOFLOW_API_KEY"] = userdata.get("ROBOFLOW_API_KEY")
-```
-
-Ensuite, lancer les mêmes scripts que ci-dessus. Le chemin du `data.yaml` sera celui de Colab, car il est recalculé à chaque découpage.
+Le notebook `model/entrainement_kaggle.ipynb` enchaîne toutes ces étapes. La clé est fournie par un secret Kaggle (menu Add-ons, Secrets) nommé `ROBOFLOW_API_KEY`, jamais écrit dans le notebook.
 
 ## Règles
 
@@ -105,5 +88,5 @@ Ensuite, lancer les mêmes scripts que ci-dessus. Le chemin du `data.yaml` sera 
 |---|---|
 | `définis d'abord la variable ROBOFLOW_API_KEY` | Refaire `export ROBOFLOW_API_KEY="votre_cle"` dans le terminal en cours |
 | `data/ai-city-v1 existe déjà` | Le dataset est déjà téléchargé ; le supprimer pour le retélécharger |
-| `data/ai-city-v1-split existe déjà` | Supprimer ce dossier avant de relancer le découpage |
+| `data/ai-city-clean` existe déjà | Le dataset est déjà nettoyé ; le supprimer pour refaire le nettoyage |
 | `ModuleNotFoundError: No module named 'roboflow'` | Lancer `pip install -r requirements.txt` |

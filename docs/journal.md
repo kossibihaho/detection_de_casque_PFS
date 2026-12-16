@@ -28,7 +28,25 @@ Points ouverts : le switch ne fournit pas de PoE, un injecteur est nécessaire p
 - Choix du dataset AI City Challenge Track 5 : images de caméras de circulation, proches de notre cas d'usage.
 - Version utilisée : 1, avec les classes `DHelmet`, `DNoHelmet`, `motorbike`, `undefined`.
 - Constats : les boîtes `DHelmet` et `DNoHelmet` couvrent le conducteur entier ; environ 2,4 conducteurs avec casque pour 1 sans casque.
-- Analyse de `undefined` (`model/analyse_undefined.py`, `model/voir_undefined.py`) : 61 % de ces boîtes chevauchent un conducteur (passagers) ; le reste correspond à des conducteurs impossibles à classer ; présentes dans 54 vidéos sur 98.
+- Analyse de `undefined` (`model/evaluation/analyse_undefined.py`, `model/voir_undefined.py`, supprimé depuis) : 61 % de ces boîtes chevauchent un conducteur (passagers) ; le reste correspond à des conducteurs impossibles à classer ; présentes dans 54 vidéos sur 98.
 - Décision : conserver les 4 classes ; `undefined` ne vote pas dans la décision de passage.
-- Découpage refait par vidéo (`model/split_par_video.py`) pour éviter qu'une même scène apparaisse en entraînement et en test.
+- Découpage refait par vidéo (`model/split_par_video.py`, remplacé le 15/12 par le découpage stratifié) pour éviter qu'une même scène apparaisse en entraînement et en test.
 - Résultat : 69 vidéos en entraînement (2 781 images), 15 en validation (734), 14 en test (653) ; détail dans `docs/resultats.md`.
+
+## 15/12/2026 : reprise sur Kaggle, phases 1 à 3
+
+Reprise complète de la préparation des données sur Kaggle (2 x Tesla T4, Ultralytics 8.4.239, PyTorch 2.11).
+
+- **Audit** (`model/donnees/audit_dataset.py`) : 4 168 images lisibles en 1280 x 720 ; une boîte vide, aucune autre anomalie technique. 29 vidéos sur 98 ne contiennent aucun conducteur sans casque, et 10 vidéos concentrent 35 % des `DNoHelmet`. Les images successives d'une même vidéo sont très proches (environ une image toutes les 0,4 s).
+- **Nettoyage** (`model/donnees/nettoyer_dataset.py`) : vidéo 001 exclue (motard non annoté, boîte mal placée) ; boîte vide supprimée. Les vidéos 013, 080 et 099 sont conservées : leurs motos manquantes sont coupées par le bord ou masquées. Résultat : 4 118 images, 97 vidéos.
+- **Découpage** (`model/donnees/decouper_stratifie.py`, `model/donnees/decoupage.csv`) : 15 vidéos de test figées, et 5 plis de 16 ou 17 vidéos pour l'entraînement, la validation et la validation croisée. Équilibre recherché sur les images, les 4 classes (poids triple pour `DNoHelmet`) et les vidéos à faible contraste ; écart maximal de 2 points sur `DNoHelmet`. Les vidéos difficiles (027, 079, 091, 094, 096) sont réparties entre plusieurs plis.
+- Note : la vidéo 059, désormais dans le groupe `test`, avait été visualisée lors de l'analyse des erreurs sur Colab. Aucune décision n'a été tirée de cette vidéo en particulier ; le risque de biais sur l'évaluation finale est jugé négligeable.
+
+## 16/12/2026 : expériences, modèle final, évaluation par passage, export
+
+- E2 (640 px) et E3 (dégradations) rejetés ; E3 confirmé par une seconde graine avant rejet. Configuration de référence retenue.
+- Validation croisée sur 5 plis : DNoHelmet 0,51 ± 0,12, global 0,64 ± 0,03.
+- Entraînement final sur 82 vidéos, checkpoint de l'époque 17. Test (une seule fois) : global 0,635, DNoHelmet 0,443, dans la fourchette prévue.
+- Évaluation par passage : suivi par distance entre centres, règle de vote réglée sur la validation (conf 0,55, 2 images, majorité 70 %). Environ 38 % des sans casque alertés pour 5 % de fausses alertes.
+- Export NCNN 544x960 (fidélité 100 %), publié dans la Release modele-v1 avec le modèle PyTorch.
+- Dossier model/ réorganisé (donnees, evaluation, deploiement) ; notebook Kaggle réduit à la chaîne retenue ; scripts obsolètes supprimés.

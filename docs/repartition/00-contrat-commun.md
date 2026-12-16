@@ -74,3 +74,18 @@ Un seul fichier `config/config.yaml`, basé sur `config/config.example.yaml`. Ch
 | Date | Décision | Validée par |
 |---|---|---|
 | 14/12/2026 | Classes du dataset AI City v1 conservées, dont `undefined` (61 % de ces boîtes chevauchent un conducteur, présentes dans 54 vidéos sur 98) ; passagers non jugés | À valider en équipe |
+
+## Modèle livré et règle de décision (rôle IA)
+
+Modèle : NCNN 544x960, à télécharger avec `gh release download modele-v1 -p "*.zip" -D models/` puis à décompresser dans models/.
+Entrée : image 1280x720 complète, imgsz [544, 960]. Seuil de confiance : 0,55.
+Règle de décision par passage, exprimée en durée (à convertir selon la cadence réelle du Pi) :
+- suivi d'un conducteur par distance entre centres : au plus 2,5 hauteurs de boîte par seconde, rapport des hauteurs au plus 1,5, absence tolérée 0,8 s ;
+- vote sur les images où le conducteur est classé (DHelmet ou DNoHelmet ; undefined ne vote pas) ;
+- au moins 0,8 s de présence classée, sinon décision « incertain » ;
+- au moins 70 % de votes DNoHelmet : « sans casque » ; au plus 30 % : « casque » ; entre les deux : « incertain ».
+Performances attendues (passages d'au moins 2 s) : environ 38 % des motards sans casque reçoivent le message, environ 5 % des motards casqués le reçoivent à tort.
+Suggestion pour le panneau : message ciblé uniquement pour « sans casque », messages généraux de sécurité le reste du temps.
+
+Note d'intégration : l'évaluation a suivi les conducteurs, alors que edge/ suit la moto (ByteTrack) et lui rattache le conducteur par recouvrement. Les paramètres de vote (vote compté, majorité 0,7, undefined exclu, présence classée minimale) se transposent tels quels, mais les performances annoncées ne vaudront pour edge/ qu'après une évaluation de ce pipeline sur les vidéos de test.
+Point de vigilance : à 2 à 4 images/s, un suivi par recouvrement (IoU) risque de couper les passages et de compter deux fois le même motard (constaté à 2,5 images/s sur les conducteurs). À tester avec frame_skip réglé sur la cadence réelle du Pi.

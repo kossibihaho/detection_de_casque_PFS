@@ -1,1 +1,0 @@
-# Évaluation : précision, rappel, mAP

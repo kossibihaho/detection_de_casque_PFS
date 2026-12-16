@@ -1,8 +1,10 @@
-# analyse_undefined.py : caractérise la classe "undefined" sur tout l'ensemble train
+# analyse_undefined.py : caractérise la classe "undefined" (recouvrement avec les conducteurs, taille)
+# Usage : python model/evaluation/analyse_undefined.py <dossier_labels>   (ex. data/ai-city-clean/labels)
+import sys
 from pathlib import Path
 from statistics import median
 
-DOSSIER = Path("train/labels")
+DOSSIER = Path(sys.argv[1])
 
 def boite(l):
     """Convertit une ligne YOLO en (classe, x1, y1, x2, y2) en coordonnées relatives."""
