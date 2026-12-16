@@ -31,3 +31,13 @@ led:
 
 database:
   path: data/events.db
+
+dashboard:
+  host: 127.0.0.1           # "0.0.0.0" sur le Pi pour y accéder depuis le réseau local
+  port: 5000
+  status_file: data/status.json   # état système (fps, température), écrit par le traitement embarqué
+  login:
+    enabled: true           # false : pas de page de connexion (développement seulement)
+    username: admin
+    password: admin         # À CHANGER avant tout déploiement sur le réseau
+    # secret_key: une-longue-chaine-aleatoire   # facultatif : à fixer si plusieurs processus servent le tableau de bord
