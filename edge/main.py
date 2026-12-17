@@ -11,7 +11,10 @@ from common.config import load_config
 from common.events import make_event
 from edge.counter import PassageCounter
 from edge.detector import Detector
+from edge.status import build_status, write_status
 from edge.tracker import Tracker
+
+STATUS_INTERVAL = 2.0  # secondes entre deux écritures de status.json
 
 COLORS = {"DHelmet": (255, 128, 0), "DNoHelmet": (0, 140, 255), "undefined": (160, 160, 160)}
 
@@ -70,10 +73,12 @@ def main():
 
     events_path = Path(edge_cfg["events_file"])
     events_path.parent.mkdir(parents=True, exist_ok=True)
+    status_path = cfg.get("dashboard", {}).get("status_file", "data/status.json")
 
     counter = None
     frame_idx = processed = 0
     start = time.time()
+    status_time, status_count = start, 0
     try:
         with events_path.open("a", encoding="utf-8") as events_file:
             while True:
@@ -90,19 +95,27 @@ def main():
                         to_pixels(edge_cfg["line"], width, height),
                         edge_cfg["moto_class"], edge_cfg["helmet_class"],
                         edge_cfg["no_helmet_class"],
-                        min_votes=edge_cfg["min_votes"],
                         decision_threshold=edge_cfg["decision_threshold"],
+                        min_classified_seconds=edge_cfg["min_classified_seconds"],
                         min_overlap=edge_cfg["min_overlap"],
                     )
 
+                # Instant de l'image : temps de la vidéo pour un fichier, horloge réelle en direct
+                t = frame_idx / source.fps if source.fps else time.monotonic()
                 detections = tracker.update(frame)
                 processed += 1
-                for passage in counter.update(detections):
+                status_count += 1
+                for passage in counter.update(detections, t):
                     event = make_event(passage, cfg["camera"]["id"])
                     line = json.dumps(event, ensure_ascii=False)
                     print(line)
                     events_file.write(line + "\n")
                     events_file.flush()
+
+                now = time.time()
+                if now - status_time >= STATUS_INTERVAL:
+                    write_status(status_path, build_status(status_count / (now - status_time)))
+                    status_time, status_count = now, 0
 
                 if args.show:
                     draw(frame, detections, counter)

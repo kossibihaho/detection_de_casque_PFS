@@ -18,6 +18,7 @@ class RtspSource(SourceVideo):
     def __init__(self, url, reconnect_delay=5):
         self.url = url
         self.reconnect_delay = reconnect_delay
+        self.fps = None  # flux en direct : on utilise l'horloge réelle
         self.frame = None
         self.frame_id = 0
         self.last_read_id = 0
