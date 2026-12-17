@@ -23,8 +23,8 @@ edge:
   decision_threshold: 0.7   # part minimale des votes d'un côté pour trancher (contrat : 70 %)
   min_classified_seconds: 0.8  # présence minimale avec un conducteur classé, sinon "uncertain" 
   min_overlap: 0.3          # part du conducteur qui doit recouvrir la moto pour lui être rattaché
-  tracker_config: bytetrack.yaml  # réglages du suivi, adaptés à une cadence basse
-  track_conf: 0.55           # seuil des détections données au suivi (le vote garde model.conf)
+  tracker_config: bytetrack.yaml  # suivi par défaut ; option à évaluer sur le Pi : config/bytetrack_pi.yaml
+  track_conf: 0.55           # seuil des détections données au suivi ; avec bytetrack_pi.yaml : 0.1
   frame_skip: 1             # 1 = toutes les images, 3 = une image sur trois (simulation du Pi)
   events_file: data/events.jsonl  # événements écrits en JSON, un par ligne
 
