@@ -31,7 +31,7 @@ class PassageCounter:
 
     def __init__(self, line, moto_class, helmet_class, no_helmet_class,
                  decision_threshold=0.7, min_classified_seconds=0.8,
-                 min_overlap=0.3, max_lost_seconds=5.0):
+                 min_overlap=0.3, max_lost_seconds=5.0, min_vote_confidence=0.0):
         self.line = line
         self.moto_class = moto_class
         self.helmet_class = helmet_class
@@ -40,6 +40,7 @@ class PassageCounter:
         self.min_classified_seconds = min_classified_seconds
         self.min_overlap = min_overlap
         self.max_lost_seconds = max_lost_seconds
+        self.min_vote_confidence = min_vote_confidence
         self.tracks = {}
         self.counted = set()
 
@@ -52,7 +53,8 @@ class PassageCounter:
         Renvoie la liste des passages validés sur cette image."""
         motos = [d for d in detections if d["class_name"] == self.moto_class]
         drivers = [d for d in detections
-                   if d["class_name"] in (self.helmet_class, self.no_helmet_class)]
+                   if d["class_name"] in (self.helmet_class, self.no_helmet_class)
+                   and d["confidence"] >= self.min_vote_confidence]
 
         for moto in motos:
             track = self.tracks.setdefault(moto["track_id"], {

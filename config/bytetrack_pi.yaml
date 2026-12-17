@@ -1,0 +1,9 @@
+# Réglages ByteTrack pour une cadence basse (Raspberry Pi, 2 à 4 images/s)
+# Valeurs par défaut d'Ultralytics, sauf match_thresh (voir docs/repartition/02-traitement-embarque.md)
+tracker_type: bytetrack
+track_high_thresh: 0.25   # première association : détections d'au moins 0,25
+track_low_thresh: 0.1     # seconde association : détections faibles, pour ne pas perdre une moto masquée
+new_track_thresh: 0.25    # confiance minimale pour créer une nouvelle piste
+track_buffer: 30          # images pendant lesquelles une piste perdue est gardée
+match_thresh: 0.9         # 0,8 par défaut : plus tolérant quand la moto bouge beaucoup entre deux images
+fuse_score: True

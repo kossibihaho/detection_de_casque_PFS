@@ -67,7 +67,8 @@ def main():
 
     detector = Detector(model_cfg["path"], conf=model_cfg["conf"],
                         imgsz=model_cfg["imgsz"], class_names=model_cfg["classes"])
-    tracker = Tracker(detector)
+    tracker = Tracker(detector, edge_cfg.get("tracker_config", "bytetrack.yaml"),
+                      conf=edge_cfg.get("track_conf"))
     source = build_source(cfg["camera"])
     source.open()
 
@@ -98,6 +99,7 @@ def main():
                         decision_threshold=edge_cfg["decision_threshold"],
                         min_classified_seconds=edge_cfg["min_classified_seconds"],
                         min_overlap=edge_cfg["min_overlap"],
+                        min_vote_confidence=model_cfg["conf"],
                     )
 
                 # Instant de l'image : temps de la vidéo pour un fichier, horloge réelle en direct
