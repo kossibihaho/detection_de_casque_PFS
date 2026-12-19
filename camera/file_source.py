@@ -10,11 +10,14 @@ class FileSource(SourceVideo):
     def __init__(self, path):
         self.path = path
         self.cap = None
+        self.fps = None
 
     def open(self):
         self.cap = cv2.VideoCapture(self.path)
         if not self.cap.isOpened():
             raise RuntimeError(f"Impossible d'ouvrir la vidéo : {self.path}")
+        fps = self.cap.get(cv2.CAP_PROP_FPS)
+        self.fps = fps if fps and fps > 0 else None
 
     def read(self):
         ok, frame = self.cap.read()

@@ -10,12 +10,12 @@ Transformer un flux vidéo en événements de passage fiables : chaque motocycli
 ## Entrées
 
 - Un flux vidéo : fichier ou RTSP (sous-flux de la caméra Hikvision)
-- Le modèle fourni par le membre 1
+- Le modèle fourni par le membre 1 (release `modele-v1`, NCNN 544x960)
 
 ## Sorties
 
-- Des événements conformes au contrat commun, transmis à la base (membre 3) et au module LED (membre 4)
-- En attendant l'intégration, les événements sont écrits dans `data/events.jsonl` (un objet JSON par ligne)
+- Des événements conformes au contrat commun, écrits dans `data/events.jsonl` (un objet JSON par ligne), lus par le tableau de bord (membre 3) et le panneau LED (membre 4)
+- L'état système `data/status.json` (images/s, température, heure de la dernière image), mis à jour toutes les 2 s, au format de `docs/etat-systeme.md`
 
 ## Lancement
 
@@ -25,21 +25,23 @@ python -m edge.main --show                           # --show : affichage de la 
 python -m edge.main --video simulation/dense.mp4     # autre vidéo sans modifier la configuration
 ```
 
-Avec le modèle générique `yolo11n.pt` : `model.path: yolo11n.pt`, `model.classes: [motorcycle]`, `edge.moto_class: motorcycle` (tous les passages sont alors `uncertain`, ce modèle ne connaît pas le casque).
+Modèle de l'équipe : télécharger la release `modele-v1` et décompresser le zip dans `models/` ; installer `ncnn`.
 
 ## Tâches
 
 - [x] Source vidéo fichier (`camera/file_source.py`)
 - [x] Source vidéo RTSP, avec reconnexion automatique en cas de coupure (`camera/rtsp_source.py`)
 - [x] Serveur RTSP de simulation (MediaMTX + FFmpeg) et sa documentation (`simulation/README.md`)
-- [x] Intégration du modèle dans `detector.py` (testé avec le modèle générique, classes choisies par leur nom)
+- [x] Intégration du modèle de l'équipe (NCNN 544x960, classes choisies par leur nom)
 - [x] Association de chaque conducteur à sa moto (recouvrement des boîtes)
-- [x] Suivi des motards d'une image à l'autre (`tracker.py`, ByteTrack)
+- [x] Suivi des motards d'une image à l'autre (`tracker.py`, ByteTrack, réglages dans la configuration)
 - [x] Comptage sans doublon : un passage validé une seule fois (`counter.py`)
-- [x] Décision finale sur plusieurs images (vote pondéré par la confiance), avec gestion des cas incertains
+- [x] Décision finale sur plusieurs images, alignée sur la règle du contrat commun
 - [x] Boucle principale `main.py` reliant source, détection, comptage et sorties
-- [x] Mesure du nombre d'images traitées par seconde (affichée en fin d'exécution)
-- [ ] Tests avec le modèle de l'équipe (`best.pt` puis NCNN, 960 px)
+- [x] État système pour le tableau de bord (`edge/status.py`)
+- [x] Mesure du nombre d'images traitées par seconde
+- [ ] Évaluation par passage sur des vidéos annotées (avec le membre 1, `model/evaluation/evaluer_passages.py`)
+- [ ] Choix du réglage du suivi pour le Pi (`bytetrack.yaml` ou `config/bytetrack_pi.yaml`)
 - [ ] Réglage de la ligne et des seuils sur une vidéo du campus filmée avec la caméra
 - [ ] Mesure de la vitesse sur le Raspberry Pi
 
@@ -47,30 +49,59 @@ Avec le modèle générique `yolo11n.pt` : `model.path: yolo11n.pt`, `model.clas
 
 | Point | Décision |
 |---|---|
-| Algorithme de suivi | ByteTrack (intégré à Ultralytics) : rapide, et réutilise les détections de faible confiance |
+| Algorithme de suivi | ByteTrack (intégré à Ultralytics). Fichier de réglages (`edge.tracker_config`) et seuil des détections du suivi (`edge.track_conf`) choisis dans la configuration |
 | Comptage | Segment de comptage (`edge.line`, en fraction de l'image) : une moto est comptée quand le milieu du bas de sa boîte le traverse. Le segment limite le comptage au premier plan |
-| Association conducteur / moto | Un conducteur vote pour la moto qu'il recouvre le plus, si au moins 30 % de sa boîte est dans celle de la moto (`edge.min_overlap`) |
-| Règle de décision | Votes pondérés par la confiance, du premier passage jusqu'au franchissement. Moins de 3 votes (`edge.min_votes`) ou aucun camp à 60 % (`edge.decision_threshold`) : `uncertain`. `undefined` ne vote pas |
+| Association conducteur / moto | Un conducteur vote pour la moto qu'il recouvre le plus, si au moins 30 % de sa boîte est dans celle de la moto (`edge.min_overlap`). Une moto vote au plus une fois par image (conducteur le plus sûr) |
+| Règle de décision | Règle du contrat commun : un vote par image, seuls les conducteurs d'une confiance au moins égale à `model.conf` (0,55) votent. Au moins 0,8 s de présence classée (`edge.min_classified_seconds`), sinon `uncertain`. Au moins 70 % d'un côté (`edge.decision_threshold`) pour trancher, sinon `uncertain`. `undefined` ne vote pas |
+| Mesure du temps | Temps de la vidéo pour un fichier (résultats indépendants de la vitesse du PC), horloge réelle pour la caméra |
 | RTSP | Lecture en TCP dans un thread qui garde l'image la plus récente (pas de retard accumulé quand le traitement est plus lent que la caméra), reconnexion toutes les `camera.reconnect_delay` secondes |
 
-## Premiers résultats (modèle générique, PC)
+## Résultats
+
+### Modèle générique (`yolo11n.pt`), PC
 
 | Test | Résultat |
 |---|---|
 | `sample.mp4` en fichier, avec affichage | 7 passages, 19,6 images/s |
-| `sample.mp4` en RTSP (1280x720, 25 images/s), avec affichage | Lecture sans perte, 11,2 images/s (diffusion FFmpeg sur le même PC) |
-| `sample.mp4` en RTSP, sans affichage | 15,6 images/s |
+| `sample.mp4` en RTSP (1280x720, 25 images/s), sans affichage | Lecture sans perte, 15,6 images/s |
 | Coupure du flux RTSP | Le programme réessaie sans s'arrêter et reprend seul au retour du flux |
 
-Limites observées avec le modèle générique : des motos collées (départ au feu) forment une seule boîte et ne sont comptées qu'une fois ; des changements d'identifiant peuvent provoquer un comptage en double. À revérifier avec le modèle de l'équipe.
+### Modèle de l'équipe (NCNN 544x960), PC
+
+Le modèle ne détecte presque rien sur `sample.mp4`, filmée au sol et de profil (5 motos sur 159 images, même à un seuil de 0,25) : il a appris sur des caméras de circulation en hauteur. **La caméra devra être installée en hauteur, avec une vue plongeante.**
+
+Sur `dense.mp4` (trafic dense vu en hauteur, presque tous les motards casqués, ligne horizontale à 75 % de la hauteur) :
+
+| Version | Passages | `helmet` | `no_helmet` | `uncertain` | Vitesse |
+|---|---|---|---|---|---|
+| Ancien vote (pondéré, 3 votes, 60 %) | 15 | 4 | 8 | 3 | 9,8 images/s |
+| Règle du contrat | 15 | 2 | 0 | 13 | 11,6 images/s |
+
+La règle du contrat supprime les 8 décisions `no_helmet` très probablement erronées, au prix de davantage de passages `uncertain` (passages trop courts ou votes partagés).
+
+Cadence du Pi simulée avec `frame_skip: 15` (environ 4 images/s) :
+
+| Réglage du suivi | Passages à 60 images/s | Passages à ~4 images/s |
+|---|---|---|
+| `bytetrack.yaml`, `track_conf: 0.55` (par défaut) | 15 | 9 |
+| `config/bytetrack_pi.yaml`, `track_conf: 0.1` | 18 | 12 |
+
+À basse cadence, le suivi perd des motos (environ un tiers des passages). Le second réglage compte davantage de passages aux deux cadences, mais sans vérité terrain on ne sait pas s'il s'agit de vraies motos ou de doubles comptages. Il reste une option, à départager par une évaluation sur des vidéos annotées.
+
+## Limites
+
+- Point de vue : le modèle ne fonctionne qu'avec une caméra en hauteur.
+- Cadence basse : moins de votes par passage, et un suivi qui perd des motos.
+- Confusion casque noir / cheveux noirs signalée par le membre 1.
+- Un vélo peut être pris pour une moto.
 
 ## Critères de validation (à valider en équipe)
 
-- Sur une vidéo de test annotée à la main : nombre de passages comptés égal au nombre réel, à une marge près à définir
+- Sur une vidéo de test annotée : nombre de passages comptés égal au nombre réel, à une marge près à définir
 - Aucun double comptage d'un même motard
 - Fonctionne indifféremment avec une source fichier ou RTSP, sans modifier le code (validé)
 
 ## Dépendances
 
-- A besoin de : contrat commun, modèle de l'équipe, vidéos du campus
+- A besoin de : vidéos annotées (membre 1), vidéo du campus, accès au Raspberry Pi
 - Bloque : intégration finale
