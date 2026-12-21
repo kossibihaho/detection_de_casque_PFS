@@ -74,7 +74,7 @@ Des chiffres différents signifient une mauvaise version du dataset ou un dossie
 
 ## Utilisation sur Kaggle
 
-Le notebook `model/entrainement_kaggle.ipynb` enchaîne toutes ces étapes. La clé est fournie par un secret Kaggle (menu Add-ons, Secrets) nommé `ROBOFLOW_API_KEY`, jamais écrit dans le notebook.
+Le notebook `model/notebooks/01_detecteur_kaggle.ipynb` enchaîne toutes ces étapes. La clé est fournie par un secret Kaggle (menu Add-ons, Secrets) nommé `ROBOFLOW_API_KEY`, jamais écrit dans le notebook.
 
 ## Règles
 

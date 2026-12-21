@@ -8,7 +8,7 @@ Système embarqué qui analyse le flux d'une caméra IP, détecte les motocyclis
 |---|---|
 | common/ | Interfaces et format des événements partagés |
 | camera/ | Acquisition vidéo (RTSP ou fichier) |
-| model/ | Entraînement et export du modèle |
+| model/ | Entraînement et export des modèles (détecteur et classifieur de tête) |
 | edge/ | Traitement sur le Raspberry Pi |
 | dashboard/ | Tableau de bord Web |
 | led/ | Panneau LED réel et simulateur |
@@ -20,6 +20,8 @@ Système embarqué qui analyse le flux d'une caméra IP, détecte les motocyclis
 
 1. Copier `config/config.example.yaml` en `config/config.yaml` et le compléter.
 2. Installer les dépendances : `pip install -r requirements.txt`
+3. Télécharger les modèles (non versionnés) : `gh release download modele-v2 -D models/` puis `python -m zipfile -e models/modele-v2.zip models/`
+4. Lancer le traitement : `python -m edge.main --show` (voir `docs/repartition/02-traitement-embarque.md`)
 
 ## Règles de l'équipe
 

@@ -26,7 +26,7 @@ Fournir un modèle capable de détecter les motocyclistes et de déterminer s'il
 - [ ] Collecte et annotation d'images du campus
 - [x] Séparation du dataset en entraînement, validation et test
 - [x] Entraînement d'un premier modèle de référence
-- [ ] Comparaison d'au moins deux architectures ou tailles de modèle
+- [x] Comparaison d'au moins deux architectures ou tailles de modèle (détecteur seul contre deux étapes ; classifieur yolo11n-cls contre yolo11s-cls, 96 contre 128 px)
 - [x] Évaluation : précision, rappel, mAP, matrice de confusion
 - [x] Export et optimisation pour le Pi (quantification, format adapté)
 - [ ] Mesure de la vitesse d'inférence sur le Pi
@@ -47,9 +47,11 @@ Fournir un modèle capable de détecter les motocyclistes et de déterminer s'il
 - Classe passager : non jugée, rangée dans undefined (classes du dataset conservées, voir le contrat commun).
 - Résolution d'entrée : 960 px à l'entraînement, 544x960 (16:9) au déploiement.
 - Format d'export : NCNN, sans quantification (fidélité de 100 % avec PyTorch).
+- Modèle v2 (21/12/2026) : deux étapes, le détecteur trouve les personnes et un classifieur `yolo11s-cls` à 96 px décide casque / sans casque sur la tête. Règle de décision du §9 (vote pondéré confiance x surface, seuil 0,6). Release `modele-v2`.
 
 ## Restant
 
-- Mesure de la vitesse sur le Pi (model/deploiement/mesurer_vitesse_pi.py), dès que l'alimentation est réglée.
+- Mesure de la vitesse sur le Pi, détecteur seul et deux étapes (`model/deploiement/mesurer_vitesse_pi.py <video>`), dès que l'alimentation est réglée.
 - Évaluation sur des images du campus, dès que la caméra est installée.
-- Comparaison d'architectures : seul YOLO11n a été entraîné, les modèles plus gros étant trop lents pour un Pi 4 sans accélérateur ; à justifier dans le rapport.
+- Doublons (EF6) : 15 % sur le dataset, à remesurer à la cadence réelle du Pi avec le membre 2.
+- Piste à confirmer : détecteur à une seule classe « personne » (moins de passages manqués en validation croisée, voir `docs/resultats.md`).

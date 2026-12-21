@@ -1,6 +1,6 @@
 # Figures de la partie IA
 
-Images utilisées dans `docs/resultats.md` et dans le rapport. Elles sont produites par le notebook `model/entrainement_kaggle.ipynb` (dossier `/kaggle/working/runs/`).
+Images utilisées dans `docs/resultats.md` et dans le rapport. Elles sont produites par le notebook `model/notebooks/01_detecteur_kaggle.ipynb` (dossier `/kaggle/working/runs/`).
 
 | Fichier | Contenu | Source |
 |---|---|---|

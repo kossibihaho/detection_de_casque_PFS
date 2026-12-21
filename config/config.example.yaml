@@ -6,10 +6,11 @@ camera:
   reconnect_delay: 5        # secondes d'attente avant de se reconnecter après une coupure
 
 model:
-  # Modèle exporté au format NCNN (dossier produit par model/deploiement/export.py)
-  # Non versionné dans Git : à récupérer dans les Releases GitHub du dépôt, puis à placer dans models/
+  # Détecteur exporté au format NCNN (dossier produit par model/deploiement/export.py)
+  # Non versionné dans Git : Release GitHub modele-v2 du dépôt, à décompresser dans models/
   path: models/helmet_yolo11n_544x960_ncnn_model
   imgsz: [544, 960]       # 16:9, modèle NCNN déployé (voir docs/resultats.md)
+  # Si le Pi est trop lent (ENF1 : 3 images/s) : path models/helmet_yolo11n_384x640_ncnn_model et imgsz [384, 640]
   conf: 0.55                # seuil de confiance minimal d'une détection
   classes: [DHelmet, DNoHelmet, motorbike, undefined]  # ordre du dataset, voir docs/dataset.md
 
@@ -30,7 +31,7 @@ edge:
   events_file: data/events.jsonl  # événements écrits en JSON, un par ligne
 
 head_classifier:
-  # Deuxième étape : classifieur casque / sans casque sur la tête (notebook test_ameliorations_casque, phase 10)
+  # Deuxième étape : classifieur casque / sans casque sur la tête (model/notebooks/02_deux_etapes_kaggle.ipynb)
   enabled: true
   path: models/helmet_tete_s96_ncnn_model
   imgsz: 96                 # entrée du classifieur retenu (s96 : yolo11s-cls, 96 px, run Kaggle du 21/12)

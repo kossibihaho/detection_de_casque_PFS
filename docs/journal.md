@@ -50,3 +50,12 @@ Reprise complète de la préparation des données sur Kaggle (2 x Tesla T4, Ultr
 - Évaluation par passage : suivi par distance entre centres, règle de vote réglée sur la validation (conf 0,55, 2 images, majorité 70 %). Environ 38 % des sans casque alertés pour 5 % de fausses alertes.
 - Export NCNN 544x960 (fidélité 100 %), publié dans la Release modele-v1 avec le modèle PyTorch.
 - Dossier model/ réorganisé (donnees, evaluation, deploiement) ; notebook Kaggle réduit à la chaîne retenue ; scripts obsolètes supprimés.
+
+## 21/12/2026 : modèle v2 en deux étapes
+
+- Constat : avec le détecteur seul, 35 % des alertes « sans casque » étaient justes au test ; l'erreur est visuelle et porte sur la tête.
+- Classifieur de tête (`yolo11n-cls`, puis `yolo11s-cls`) entraîné sur des recadrages des boîtes conducteur existantes, sans nouvelle photo. Validation croisée : AUC 0,89 à 0,90 sur la tête, 0,58 sur le corps entier.
+- Six variantes comparées (taille d'entrée, largeur du recadrage, 3e classe « inconnu », yolo11s) ; réglage de bout en bout avec un détecteur entraîné par pli ; détecteur « personne » à une classe testé (meilleur en validation croisée, non retenu par le critère fixé).
+- Run complet sur Kaggle (8 h 40, GPU T4) : yolo11s-cls à 96 px retenu. Test, règle du §9 : précision des alertes 56 % -> 69 %, casqués alertés à tort 6,2 % -> 2,1 %, EF5 92 % -> 98 %. Doublons 15 % (EF6 non atteint).
+- Intégration dans edge/ (`edge/head_classifier.py`, vote pondéré dans `edge/counter.py`), PR #6 ; Release `modele-v2`.
+- Dossier model/ réorganisé : notebooks dans `model/notebooks/` (01 détecteur, 02 deux étapes) ; un seul script d'export et un seul script de mesure de vitesse, qui lit les modèles dans la configuration.

@@ -42,4 +42,19 @@ Contrainte : le mAP50 global ne doit pas baisser de plus de 0,02 par rapport à 
 - Règle de décision par passage réglée sur les prédictions des 5 modèles de validation croisée, chacun sur son propre pli, avec un critère fixé à l'avance (fausses alertes au plus 5 %).
 - Test utilisé une seule fois pour le modèle (par image), puis une seule fois pour la règle (par passage). Aucune décision n'a été prise à partir de ses résultats.
 
-La chaîne complète est dans `model/entrainement_kaggle.ipynb` (ordre des étapes : `model/README.md`).
+## Deuxième étape : classifieur de tête (modèle v2)
+
+Constat sur le modèle v1 : les erreurs portent sur la classe `DNoHelmet` et sont visuelles (tête petite, floue, vue de dos). Le détecteur doit à la fois trouver la personne et juger un détail qui occupe quelques pixels de son image réduite à 544x960.
+
+| Choix | Décision | Justification |
+|---|---|---|
+| Architecture | Deux étapes : le détecteur v1 trouve les personnes, un classifieur juge la tête | Le classifieur voit la tête dans l'image en pleine résolution. AUC 0,89 sur la tête contre 0,58 sur le corps entier (validation croisée, vraies boîtes) |
+| Recadrage | Carré de côté 40 % de la hauteur de la boîte, en haut de la boîte | Un recadrage à 50 % a fait moins bien (AUC 0,87) |
+| Classifieur | `yolo11s-cls`, 96 px, 20 époques | Comparé à yolo11n-cls 96 px, yolo11n-cls 128 px et à une 3e classe « inconnu » : meilleur rappel des sans casque de bout en bout. Coût : 0,27 GFLOP par tête |
+| Données | Les 9 966 boîtes `DHelmet` / `DNoHelmet` déjà annotées, même découpage par vidéo | Aucune nouvelle photo |
+| Règle par passage | §9 du cahier des charges : vote pondéré confiance x surface, 5 images minimum, seuil 0,6, probabilité minimale 0,5 | Réglée en validation croisée de bout en bout, avec un détecteur entraîné par pli |
+| Critère de sélection | Fausses alertes au plus 5 % et précision des alertes au moins 85 % ; à défaut, meilleure précision | Fixé avant de regarder le test |
+
+Le test (15 vidéos) n'a été utilisé qu'une fois, après le choix de toutes les variantes.
+
+La chaîne du détecteur est dans `model/notebooks/01_detecteur_kaggle.ipynb`, celle du classifieur de tête dans `model/notebooks/02_deux_etapes_kaggle.ipynb` (ordre des étapes : `model/README.md`).

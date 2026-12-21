@@ -13,7 +13,7 @@ Ce document suit l'ordre chronologique des travaux. Les deux premières sections
 | Durée | 17 époques, choisies par validation croisée, sur les 82 vidéos |
 | Environnement | Kaggle, GPU Tesla T4 ; Ultralytics 8.4.239, PyTorch 2.11, Python 3.13 |
 | Déploiement | NCNN 1.0.20261020 (PNNX 20260526), entrée 544x960, 8,4 GFLOPs, fidélité de 100 % avec PyTorch |
-| Livrables | Release `modele-v1` : `helmet_yolo11n_final.pt` et `helmet_yolo11n_544x960_ncnn_model.zip` |
+| Livrables | Release `modele-v1` : `helmet_yolo11n_final.pt` et `helmet_yolo11n_544x960_ncnn_model.zip`. Le modèle en service est la version 2 (deux étapes, Release `modele-v2`), en fin de document |
 
 **Performance par image (mAP50)**
 
@@ -35,7 +35,7 @@ Ce document suit l'ordre chronologique des travaux. Les deux premières sections
 
 Intervalles de Wilson à 95 %. La validation croisée, mesurée sur un échantillon six fois plus grand, est l'estimation à retenir ; le test la confirme.
 
-**Vitesse sur le Raspberry Pi 4 :** à mesurer (`model/deploiement/mesurer_vitesse_pi.py`).
+**Vitesse sur le Raspberry Pi 4 :** à mesurer (`model/deploiement/mesurer_vitesse_pi.py <video>`, détecteur seul et deux étapes).
 
 ## Limites
 
@@ -330,9 +330,9 @@ Version déployée : NCNN 544x960 (fidélité totale, 44 % de calcul en moins). 
 Les temps Kaggle (processeur Intel) ne prédisent pas ceux du Pi (ARM) : mesure à faire avec model/deploiement/mesurer_vitesse_pi.py.
 Fichier : helmet_yolo11n_544x960_ncnn_model.zip, Release modele-v1.
 
-## Deux étapes : détecteur + classifieur de tête (run Kaggle du 21/12/2026)
+## Modèle v2 : détecteur + classifieur de tête (run Kaggle du 21/12/2026)
 
-Notebook : `model/entrainement_deux_etapes_kaggle.ipynb` (phases 0 à 16, 8 h 40 sur GPU T4). Même découpage par vidéo, réglages choisis sur les 5 plis avec un détecteur par pli, test utilisé une seule fois.
+Notebook : `model/notebooks/02_deux_etapes_kaggle.ipynb` (phases 0 à 16, 8 h 40 sur GPU T4). Même découpage par vidéo, réglages choisis sur les 5 plis avec un détecteur par pli, test utilisé une seule fois.
 
 Principe : le détecteur v1 ne sert qu'à trouver les personnes ; un classifieur de tête décide casque / sans casque sur un carré de tête (40 % de la hauteur de la boîte conducteur), découpé dans l'image en pleine résolution. Classifieur retenu : `yolo11s-cls` en 96 px (s96).
 
@@ -370,6 +370,8 @@ Un détecteur à une seule classe « personne » donne en validation croisée 54
 
 Fiabilité (bootstrap sur les vidéos du test) : P(deux étapes meilleur) = 0,99 sur la précision, 0,90 sur les fausses alertes, 0,65 sur le rappel. Décisions identiques entre deux exécutions (EF2).
 
-Temps (CPU Kaggle, 4 cœurs, NCNN) : détecteur 544x960 111 ms ; pipeline deux étapes 163 ms par image (+48 %) ; détecteur réduit 384x640 50 ms. À mesurer sur le Pi avec `model/deploiement/mesurer_pi_deux_etapes.py` (ENF1 : 3 images/s).
+Temps (CPU Kaggle, 4 cœurs, NCNN) : détecteur 544x960 111 ms ; pipeline deux étapes 163 ms par image (+48 %) ; détecteur réduit 384x640 50 ms. À mesurer sur le Pi avec `model/deploiement/mesurer_vitesse_pi.py` (ENF1 : 3 images/s).
 
 Limites : 14 passages sans casque seulement au test ; doublons au-dessus de la cible EF6 (pistes coupées à 0,4 s d'intervalle dans le dataset, à remesurer à la cadence réelle du Pi).
+
+Livrables : Release `modele-v2` (`helmet_tete_s96.pt`, `helmet_tete_s96_ncnn_model`, détecteur NCNN 544x960 et 384x640). Configuration : section `head_classifier` de `config/config.example.yaml`.

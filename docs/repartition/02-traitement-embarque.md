@@ -10,7 +10,7 @@ Transformer un flux vidéo en événements de passage fiables : chaque motocycli
 ## Entrées
 
 - Un flux vidéo : fichier ou RTSP (sous-flux de la caméra Hikvision)
-- Le modèle fourni par le membre 1 (release `modele-v1`, NCNN 544x960)
+- Les modèles fournis par le membre 1 (release `modele-v2` : détecteur NCNN 544x960 et classifieur de tête NCNN 96 px)
 
 ## Sorties
 
@@ -25,7 +25,7 @@ python -m edge.main --show                           # --show : affichage de la 
 python -m edge.main --video simulation/dense.mp4     # autre vidéo sans modifier la configuration
 ```
 
-Modèle de l'équipe : télécharger la release `modele-v1` et décompresser le zip dans `models/` ; installer `ncnn`.
+Modèles de l'équipe : `gh release download modele-v2 -D models/` puis `python -m zipfile -e models/modele-v2.zip models/` ; installer `ncnn`. La section `head_classifier` de la configuration active la deuxième étape (`enabled: false` pour revenir au détecteur seul).
 
 ## Tâches
 
@@ -33,6 +33,7 @@ Modèle de l'équipe : télécharger la release `modele-v1` et décompresser le 
 - [x] Source vidéo RTSP, avec reconnexion automatique en cas de coupure (`camera/rtsp_source.py`)
 - [x] Serveur RTSP de simulation (MediaMTX + FFmpeg) et sa documentation (`simulation/README.md`)
 - [x] Intégration du modèle de l'équipe (NCNN 544x960, classes choisies par leur nom)
+- [x] Deuxième étape : classifieur de tête (`edge/head_classifier.py`), appelé après le suivi
 - [x] Association de chaque conducteur à sa moto (recouvrement des boîtes)
 - [x] Suivi des motards d'une image à l'autre (`tracker.py`, ByteTrack, réglages dans la configuration)
 - [x] Comptage sans doublon : un passage validé une seule fois (`counter.py`)
@@ -52,7 +53,7 @@ Modèle de l'équipe : télécharger la release `modele-v1` et décompresser le 
 | Algorithme de suivi | ByteTrack (intégré à Ultralytics). Fichier de réglages (`edge.tracker_config`) et seuil des détections du suivi (`edge.track_conf`) choisis dans la configuration |
 | Comptage | Segment de comptage (`edge.line`, en fraction de l'image) : une moto est comptée quand le milieu du bas de sa boîte le traverse. Le segment limite le comptage au premier plan |
 | Association conducteur / moto | Un conducteur vote pour la moto qu'il recouvre le plus, si au moins 30 % de sa boîte est dans celle de la moto (`edge.min_overlap`). Une moto vote au plus une fois par image (conducteur le plus sûr) |
-| Règle de décision | Règle du contrat commun : un vote par image, seuls les conducteurs d'une confiance au moins égale à `model.conf` (0,55) votent. Au moins 0,8 s de présence classée (`edge.min_classified_seconds`), sinon `uncertain`. Au moins 70 % d'un côté (`edge.decision_threshold`) pour trancher, sinon `uncertain`. `undefined` ne vote pas |
+| Règle de décision | Règle du contrat commun (§9 du cahier des charges) : un vote par image, celui de la personne la plus sûre pour le détecteur (confiance au moins égale à `model.conf`, 0,55). Le vote pèse confiance du classifieur de tête x surface de la boîte (`edge.vote_weighting: conf_area`). Au moins 1,6 s de présence classée (`edge.min_classified_seconds`), sinon `uncertain`. Au moins 60 % des votes d'un côté (`edge.decision_threshold`) pour trancher, sinon `uncertain`. Une tête douteuse (`head_classifier.min_prob`) ne vote pas |
 | Mesure du temps | Temps de la vidéo pour un fichier (résultats indépendants de la vitesse du PC), horloge réelle pour la caméra |
 | RTSP | Lecture en TCP dans un thread qui garde l'image la plus récente (pas de retard accumulé quand le traitement est plus lent que la caméra), reconnexion toutes les `camera.reconnect_delay` secondes |
 

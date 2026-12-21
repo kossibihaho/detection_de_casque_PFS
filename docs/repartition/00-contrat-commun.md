@@ -19,14 +19,14 @@ Les boîtes `DHelmet` et `DNoHelmet` couvrent le conducteur de la tête à la se
 
 **Traduction vers les statuts de l'événement** (faite dans le code de décision, pas dans le modèle) :
 
+Depuis la version 2 du modèle, le détecteur ne sert plus qu'à **trouver** les personnes : la décision casque / sans casque est prise par le classifieur de tête (section 5).
+
 | Classe détectée sur la moto | Rôle dans la décision |
 |---|---|
 | `motorbike` | Crée et suit le passage |
-| `DHelmet` | Vote pour `helmet` |
-| `DNoHelmet` | Vote pour `no_helmet` |
-| `undefined` | Ne vote pas ; une moto sans aucun vote est classée `uncertain` |
+| `DHelmet`, `DNoHelmet`, `undefined` | Personne : sa tête est envoyée au classifieur, qui la reclasse en `DHelmet` (vote `helmet`), `DNoHelmet` (vote `no_helmet`) ou `undefined` (tête douteuse, ne vote pas) |
 
-Les passagers ne sont pas jugés dans cette version : le dataset les range dans `undefined`.
+Une moto sans aucun vote est classée `uncertain`. Les passagers ne sont pas jugés : sur chaque image, seule la personne la plus sûre pour le détecteur vote pour la moto.
 
 ## 2. Format d'un événement de passage
 
@@ -69,23 +69,31 @@ Un événement est produit **une seule fois par deux-roues**, quand son passage 
 
 Un seul fichier `config/config.yaml`, basé sur `config/config.example.yaml`. Chaque partie lit ses paramètres dans sa propre section.
 
+## 5. Modèle livré et règle de décision (rôle IA)
+
+Modèles : Release GitHub `modele-v2`, à décompresser dans `models/` (`gh release download modele-v2 -D models/`, puis `python -m zipfile -e models/modele-v2.zip models/`).
+
+| Étape | Modèle | Entrée | Réglage |
+|---|---|---|---|
+| 1. Détection | YOLO11n, NCNN (`helmet_yolo11n_544x960_ncnn_model`) | image 1280x720 complète, imgsz [544, 960] | confiance ≥ 0,55 |
+| 2. Tête | yolo11s-cls, NCNN (`helmet_tete_s96_ncnn_model`) | carré de côté 40 % de la hauteur de la boîte personne, en haut de la boîte, découpé dans l'image en pleine résolution, 96 px | probabilité ≥ 0,5, sinon la tête ne vote pas |
+
+Règle de décision par passage (§9 du cahier des charges), réglée en validation croisée sur les 5 plis :
+- un vote par image : celui de la personne la plus sûre rattachée à la moto ;
+- chaque vote pèse confiance du classifieur x surface de la boîte (`edge.vote_weighting: conf_area`) ;
+- au moins 1,6 s de présence classée (5 images à 0,4 s), sinon « incertain » ;
+- au moins 60 % des votes pondérés d'un côté pour trancher (`edge.decision_threshold: 0.6`), sinon « incertain ».
+
+Performances mesurées sur les 15 vidéos de test : 64 % des motards sans casque reçoivent le message, 2,1 % des motards casqués le reçoivent à tort, 69 % des alertes sont justes, 98 % d'exactitude hors incertains (EF5), 15 % de passages incertains. Détail : `docs/resultats.md`.
+Suggestion pour le panneau : message ciblé uniquement pour « sans casque », messages généraux de sécurité le reste du temps.
+
+Points de vigilance :
+- Doublons : 15 % sur le dataset (EF6 demande au plus 5 %). Les images y sont espacées de 0,4 s et les pistes se coupent ; à remesurer à la cadence réelle du Pi, avec `frame_skip` et le réglage du suivi (`config/bytetrack_pi.yaml`).
+- Vitesse : la deuxième étape ajoute environ 50 % de temps par image (CPU Kaggle). À mesurer sur le Pi avec `model/deploiement/mesurer_vitesse_pi.py` ; si ENF1 (3 images/s) n'est pas atteint, passer au détecteur 384x640 (voir `config/config.example.yaml`).
+
 ## Historique des décisions
 
 | Date | Décision | Validée par |
 |---|---|---|
 | 14/12/2026 | Classes du dataset AI City v1 conservées, dont `undefined` (61 % de ces boîtes chevauchent un conducteur, présentes dans 54 vidéos sur 98) ; passagers non jugés | À valider en équipe |
-
-## Modèle livré et règle de décision (rôle IA)
-
-Modèle : NCNN 544x960, à télécharger avec `gh release download modele-v1 -p "*.zip" -D models/` puis à décompresser dans models/.
-Entrée : image 1280x720 complète, imgsz [544, 960]. Seuil de confiance : 0,55.
-Règle de décision par passage, exprimée en durée (à convertir selon la cadence réelle du Pi) :
-- suivi d'un conducteur par distance entre centres : au plus 2,5 hauteurs de boîte par seconde, rapport des hauteurs au plus 1,5, absence tolérée 0,8 s ;
-- vote sur les images où le conducteur est classé (DHelmet ou DNoHelmet ; undefined ne vote pas) ;
-- au moins 0,8 s de présence classée, sinon décision « incertain » ;
-- au moins 70 % de votes DNoHelmet : « sans casque » ; au plus 30 % : « casque » ; entre les deux : « incertain ».
-Performances attendues (passages d'au moins 2 s) : environ 38 % des motards sans casque reçoivent le message, environ 5 % des motards casqués le reçoivent à tort.
-Suggestion pour le panneau : message ciblé uniquement pour « sans casque », messages généraux de sécurité le reste du temps.
-
-Note d'intégration : l'évaluation a suivi les conducteurs, alors que edge/ suit la moto (ByteTrack) et lui rattache le conducteur par recouvrement. Les paramètres de vote (vote compté, majorité 0,7, undefined exclu, présence classée minimale) se transposent tels quels, mais les performances annoncées ne vaudront pour edge/ qu'après une évaluation de ce pipeline sur les vidéos de test.
-Point de vigilance : à 2 à 4 images/s, un suivi par recouvrement (IoU) risque de couper les passages et de compter deux fois le même motard (constaté à 2,5 images/s sur les conducteurs). À tester avec frame_skip réglé sur la cadence réelle du Pi.
+| 21/12/2026 | Modèle v2 en deux étapes (détecteur + classifieur de tête) et règle de décision du §9 (vote pondéré, seuil 0,6, 1,6 s minimum) ; PR #6 | À valider en équipe |
