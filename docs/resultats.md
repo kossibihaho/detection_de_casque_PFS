@@ -329,3 +329,47 @@ PyTorch recadre déjà les images en 544x960 à la prédiction : la version 16:9
 Version déployée : NCNN 544x960 (fidélité totale, 44 % de calcul en moins). Choix fait sur ces critères, pas sur les taux d'alerte du test.
 Les temps Kaggle (processeur Intel) ne prédisent pas ceux du Pi (ARM) : mesure à faire avec model/deploiement/mesurer_vitesse_pi.py.
 Fichier : helmet_yolo11n_544x960_ncnn_model.zip, Release modele-v1.
+
+## Deux étapes : détecteur + classifieur de tête (run Kaggle du 21/12/2026)
+
+Notebook : `model/entrainement_deux_etapes_kaggle.ipynb` (phases 0 à 16, 8 h 40 sur GPU T4). Même découpage par vidéo, réglages choisis sur les 5 plis avec un détecteur par pli, test utilisé une seule fois.
+
+Principe : le détecteur v1 ne sert qu'à trouver les personnes ; un classifieur de tête décide casque / sans casque sur un carré de tête (40 % de la hauteur de la boîte conducteur), découpé dans l'image en pleine résolution. Classifieur retenu : `yolo11s-cls` en 96 px (s96).
+
+**Classifieur, validation croisée (vraies boîtes, 5 plis)**
+
+| Version | AUC | Sans casque alertés | Alertes justes | Passagers pris pour sans casque |
+|---|---|---|---|---|
+| Corps entier 128 px (témoin) | 0,58 | 17 % | 50 % | |
+| Tête 96 px (yolo11n) | 0,89 | 51 % | 92 % | 39 % |
+| Tête 128 px | 0,89 | 59 % | 87 % | 33 % |
+| Tête + classe « inconnu » | 0,87 | 54 % | 93 % | 4 % |
+| **Tête 96 px, yolo11s (retenue)** | **0,90** | **65 %** | 90 % | 25 % |
+
+**Validation croisée de bout en bout (détecteur par pli, 94 passages sans casque, 226 avec)**
+
+| | Référence v1 | A1 + A2 | Deux étapes |
+|---|---|---|---|
+| Sans casque alertés | 28 % | 23 % | 52 % |
+| Casqués accusés à tort | 2,7 % | 0 % | 2,2 % |
+| Précision des alertes | 57 % | 88 % | 72 % |
+| Exactitude par passage | 87,5 % | 81,2 % | 91,3 % |
+
+Un détecteur à une seule classe « personne » donne en validation croisée 54 % d'alertés, 79 % de précision et 14,7 % de passages manqués (contre 17,5 %). Il n'a pas été retenu automatiquement (critère de précision ≥ 85 % non atteint) ; piste à confirmer.
+
+**Test (15 vidéos), règle du cahier des charges (§9 : poids confiance x surface, 5 images minimum, s_img 0,5, seuil 0,6)**
+
+| | Référence v1 | Deux étapes |
+|---|---|---|
+| Sans casque alertés | 64 % | 64 % |
+| Casqués accusés à tort | 6,2 % | 2,1 % |
+| Précision des alertes | 56 % | 69 % |
+| Exactitude hors incertains (EF5, cible 85 %) | 92 % | 98 % |
+| Part d'incertains | 21 % | 15 % |
+| Doublons (EF6, cible 5 %) | 10 % | 15 % |
+
+Fiabilité (bootstrap sur les vidéos du test) : P(deux étapes meilleur) = 0,99 sur la précision, 0,90 sur les fausses alertes, 0,65 sur le rappel. Décisions identiques entre deux exécutions (EF2).
+
+Temps (CPU Kaggle, 4 cœurs, NCNN) : détecteur 544x960 111 ms ; pipeline deux étapes 163 ms par image (+48 %) ; détecteur réduit 384x640 50 ms. À mesurer sur le Pi avec `model/deploiement/mesurer_pi_deux_etapes.py` (ENF1 : 3 images/s).
+
+Limites : 14 passages sans casque seulement au test ; doublons au-dessus de la cible EF6 (pistes coupées à 0,4 s d'intervalle dans le dataset, à remesurer à la cadence réelle du Pi).
