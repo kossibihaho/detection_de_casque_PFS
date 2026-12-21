@@ -20,13 +20,24 @@ edge:
   helmet_class: DHelmet
   no_helmet_class: DNoHelmet
   line: [[0.7, 0.65], [0.7, 1.0]]  # segment de comptage : 2 points (x, y) en fraction de l'image
-  decision_threshold: 0.7   # part minimale des votes d'un côté pour trancher (contrat : 70 %)
-  min_classified_seconds: 0.8  # présence minimale avec un conducteur classé, sinon "uncertain" 
+  decision_threshold: 0.6   # part minimale des votes d'un côté pour trancher (0.6 avec le classifieur de tête, réglé en phase 12)
+  min_classified_seconds: 1.6  # présence minimale avec un conducteur classé (§9 : 5 images à 0,4 s), sinon "uncertain"
+  vote_weighting: conf_area # "none" : un vote par image ; "conf_area" : confiance x surface (§9)
   min_overlap: 0.3          # part du conducteur qui doit recouvrir la moto pour lui être rattaché
   tracker_config: bytetrack.yaml  # suivi par défaut ; option à évaluer sur le Pi : config/bytetrack_pi.yaml
   track_conf: 0.55           # seuil des détections données au suivi ; avec bytetrack_pi.yaml : 0.1
   frame_skip: 1             # 1 = toutes les images, 3 = une image sur trois (simulation du Pi)
   events_file: data/events.jsonl  # événements écrits en JSON, un par ligne
+
+head_classifier:
+  # Deuxième étape : classifieur casque / sans casque sur la tête (notebook test_ameliorations_casque, phase 10)
+  enabled: true
+  path: models/helmet_tete_s96_ncnn_model
+  imgsz: 96                 # entrée du classifieur retenu (s96 : yolo11s-cls, 96 px, run Kaggle du 21/12)
+  part: 0.40                # côté du carré tête = 40 % de la hauteur de la boîte conducteur
+  min_prob: 0.5             # probabilité minimale pour qu'une tête vote (s_img = 0,5, phase 12 du run Kaggle)
+  min_head_px: 0            # tête plus petite : ne vote pas (0 = désactivé, phase 12)
+  person_classes: [DHelmet, DNoHelmet, undefined]  # boîtes du détecteur envoyées au classifieur
 
 led:
   mode: simulator           # "simulator" ou "real"

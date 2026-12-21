@@ -27,11 +27,14 @@ class PassageCounter:
     Règle de décision du contrat commun (section « Modèle livré et règle de décision ») :
     un vote par image classée, au moins min_classified_seconds de présence classée,
     au moins decision_threshold de votes d'un côté pour trancher, sinon « uncertain ».
+    Avec vote_weighting="conf_area" (cahier des charges, §9), chaque vote pèse
+    confiance x surface de la boîte du conducteur au lieu de 1.
     """
 
     def __init__(self, line, moto_class, helmet_class, no_helmet_class,
                  decision_threshold=0.7, min_classified_seconds=0.8,
-                 min_overlap=0.3, max_lost_seconds=5.0, min_vote_confidence=0.0):
+                 min_overlap=0.3, max_lost_seconds=5.0, min_vote_confidence=0.0,
+                 vote_weighting="none"):
         self.line = line
         self.moto_class = moto_class
         self.helmet_class = helmet_class
@@ -41,6 +44,9 @@ class PassageCounter:
         self.min_overlap = min_overlap
         self.max_lost_seconds = max_lost_seconds
         self.min_vote_confidence = min_vote_confidence
+        if vote_weighting not in ("none", "conf_area"):
+            raise ValueError(f"vote_weighting inconnu : {vote_weighting}")
+        self.vote_weighting = vote_weighting
         self.tracks = {}
         self.counted = set()
 
@@ -54,7 +60,7 @@ class PassageCounter:
         motos = [d for d in detections if d["class_name"] == self.moto_class]
         drivers = [d for d in detections
                    if d["class_name"] in (self.helmet_class, self.no_helmet_class)
-                   and d["confidence"] >= self.min_vote_confidence]
+                   and d.get("det_confidence", d["confidence"]) >= self.min_vote_confidence]
 
         for moto in motos:
             track = self.tracks.setdefault(moto["track_id"], {
@@ -89,7 +95,8 @@ class PassageCounter:
     def _add_votes(self, motos, drivers, t):
         """Rattache chaque conducteur à la moto qu'il recouvre le plus : une image = un vote."""
         voted = set()
-        for driver in sorted(drivers, key=lambda d: d["confidence"], reverse=True):
+        # le conducteur le plus sûr pour le détecteur vote ; un passager éventuel est ignoré
+        for driver in sorted(drivers, key=lambda d: d.get("det_confidence", d["confidence"]), reverse=True):
             best_moto, best_overlap = None, self.min_overlap
             for moto in motos:
                 overlap = overlap_ratio(driver["box"], moto["box"])
@@ -100,10 +107,17 @@ class PassageCounter:
             voted.add(best_moto["track_id"])
             track = self.tracks[best_moto["track_id"]]
             key = "helmet" if driver["class_name"] == self.helmet_class else "no_helmet"
-            track[key] += 1
+            track[key] += self._weight(driver)
             if track["first_vote"] is None:
                 track["first_vote"] = t
             track["last_vote"] = t
+
+    def _weight(self, driver):
+        """Poids d'un vote : 1, ou confiance x surface de la boîte (§9 du cahier des charges)."""
+        if self.vote_weighting == "none":
+            return 1
+        x1, y1, x2, y2 = driver["box"]
+        return driver["confidence"] * max(0, x2 - x1) * max(0, y2 - y1)
 
     def _decide(self, track_id):
         """Décision finale sur l'ensemble des images où la moto a été vue."""

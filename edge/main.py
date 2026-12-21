@@ -11,6 +11,7 @@ from common.config import load_config
 from common.events import make_event
 from edge.counter import PassageCounter
 from edge.detector import Detector
+from edge.head_classifier import HeadClassifier
 from edge.status import build_status, write_status
 from edge.tracker import Tracker
 
@@ -69,6 +70,14 @@ def main():
                         imgsz=model_cfg["imgsz"], class_names=model_cfg["classes"])
     tracker = Tracker(detector, edge_cfg.get("tracker_config", "bytetrack.yaml"),
                       conf=edge_cfg.get("track_conf"))
+    head_cfg = cfg.get("head_classifier", {})
+    head_classifier = None
+    if head_cfg.get("enabled"):
+        head_classifier = HeadClassifier(
+            head_cfg["path"], imgsz=head_cfg["imgsz"], part=head_cfg["part"],
+            min_prob=head_cfg["min_prob"], min_head_px=head_cfg["min_head_px"],
+            helmet_class=edge_cfg["helmet_class"], no_helmet_class=edge_cfg["no_helmet_class"])
+    person_classes = set(head_cfg.get("person_classes", []))
     source = build_source(cfg["camera"])
     source.open()
 
@@ -100,11 +109,14 @@ def main():
                         min_classified_seconds=edge_cfg["min_classified_seconds"],
                         min_overlap=edge_cfg["min_overlap"],
                         min_vote_confidence=model_cfg["conf"],
+                        vote_weighting=edge_cfg.get("vote_weighting", "none"),
                     )
 
                 # Instant de l'image : temps de la vidéo pour un fichier, horloge réelle en direct
                 t = frame_idx / source.fps if source.fps else time.monotonic()
                 detections = tracker.update(frame)
+                if head_classifier is not None:   # deuxième étape : décision sur la tête
+                    head_classifier.relabel(frame, detections, person_classes)
                 processed += 1
                 status_count += 1
                 for passage in counter.update(detections, t):
