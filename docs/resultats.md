@@ -1,8 +1,23 @@
 # Résultats expérimentaux (précision, FPS, fiabilité)
 
-Ce document suit l'ordre chronologique des travaux. Les deux premières sections résument ce qui a été livré ; le détail de chaque étape suit.
+Ce document suit l'ordre chronologique des travaux. Les premières sections résument ce qui a été livré ; le détail de chaque étape suit.
 
-## Synthèse : modèle livré
+## Synthèse : modèle en service (v2, 21/12/2026)
+
+Deux étapes : le détecteur v1 (ci-dessous) trouve les motos et les personnes ; un classifieur `yolo11s-cls` à 96 px décide casque / sans casque sur la tête, découpée dans l'image en pleine résolution. Règle de décision du §9 (vote pondéré confiance x surface, 1,6 s minimum, seuil 0,6). Livrables : Release `modele-v2`. Notebook : `model/notebooks/02_deux_etapes_kaggle.ipynb`. Détail : dernière section.
+
+| Test (15 vidéos), règle du §9 | Détecteur seul (v1) | Deux étapes (v2) |
+|---|---|---|
+| Motards sans casque recevant le message | 64 % | 64 % |
+| Motards casqués recevant le message à tort | 6,2 % | 2,1 % |
+| Précision des alertes | 56 % | 69 % |
+| Exactitude hors incertains (EF5, cible 85 %) | 92 % | 98 % |
+| Passages incertains | 21 % | 15 % |
+| Doublons (EF6, cible 5 %) | 10 % | 15 % |
+
+Validation croisée de bout en bout (94 passages sans casque, 226 avec) : 52 % des sans casque alertés (28 % avec le détecteur seul), 2,2 % de fausses alertes, exactitude 91 %. Temps (CPU Kaggle, NCNN) : 163 ms par image contre 111 ms ; vitesse sur le Pi à mesurer.
+
+## Synthèse : détecteur v1 (première étape du modèle v2)
 
 | Élément | Valeur |
 |---|---|
@@ -45,7 +60,8 @@ Intervalles de Wilson à 95 %. La validation croisée, mesurée sur un échantil
 - **Passages courts.** Un motard visible moins de 2 s est souvent manqué (56 % des passages d'une seule image), surtout au bord de l'image.
 - **Cadence d'images.** La règle de décision a été réglée sur des images espacées de 0,4 s ; ses paramètres sont exprimés en durée (contrat commun), mais doivent être revérifiés à la cadence réelle du Pi.
 - **Petits effectifs du test.** 14 passages sans casque évaluables : les intervalles de confiance du test sont larges.
-- **Un seul modèle comparé.** Seul YOLO11n a été entraîné : les modèles plus gros sont trop lents pour un Pi 4 sans accélérateur.
+- **Taille du détecteur.** Seul YOLO11n a été entraîné comme détecteur : les modèles plus gros sont trop lents pour un Pi 4 sans accélérateur. Les comparaisons ont porté sur l'architecture (une ou deux étapes) et sur le classifieur de tête (yolo11n-cls contre yolo11s-cls, 96 contre 128 px), voir la dernière section.
+- **Ces limites concernent le détecteur v1.** Le modèle v2 réduit la confusion visuelle (casqués alertés à tort : 6,2 % -> 2,1 % au test) ; les doublons (EF6) restent au-dessus de la cible.
 
 
 ## Essais exploratoires sur Colab (14 et 15/12/2026)
