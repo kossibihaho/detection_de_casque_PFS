@@ -49,6 +49,8 @@ class PassageCounter:
         self.vote_weighting = vote_weighting
         self.tracks = {}
         self.counted = set()
+        # Fonction appelée à chaque vote (track_id, conducteur, t) : sert à l'évaluation, None en temps normal
+        self.vote_listener = None
 
     @property
     def total(self):
@@ -108,6 +110,8 @@ class PassageCounter:
             track = self.tracks[best_moto["track_id"]]
             key = "helmet" if driver["class_name"] == self.helmet_class else "no_helmet"
             track[key] += self._weight(driver)
+            if self.vote_listener is not None:
+                self.vote_listener(best_moto["track_id"], driver, t)
             if track["first_vote"] is None:
                 track["first_vote"] = t
             track["last_vote"] = t
