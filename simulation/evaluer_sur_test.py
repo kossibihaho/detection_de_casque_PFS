@@ -123,13 +123,19 @@ def evaluer_video(vrais, predits, counter):
         else:
             suivis_de[i].append((communes, track_id))
 
-    res = {"vrais": 0, "manques": 0, "doublons": 0, "orphelins": orphelins,
+    # vrais passages qu'au moins un suivi recouvre sur une image, même s'il est rattaché à un autre
+    touches = {i for p in predits.values() for i, v in enumerate(vrais)
+               if any(n in v and iou(v[n][2], p[n][2]) >= 0.5 for n in p)}
+
+    res = {"vrais": 0, "manques": 0, "doublons": 0, "orphelins": orphelins, "sans_suivi": 0,
            "tableau": {"casque": Counter(), "sans_casque": Counter()}}
     for i, v in enumerate(vrais):
         etiquette = etiquette_verite(v)
         if etiquette is None:                           # égalité casque / sans casque : écarté
             continue
         res["vrais"] += 1
+        if i not in touches:
+            res["sans_suivi"] += 1
         suivis = sorted(suivis_de.get(i, []), reverse=True)
         if not suivis:
             res["manques"] += 1
@@ -161,7 +167,7 @@ def main():
     verite = lire_verite(args.images)
     videos = images_par_video(args.images)
 
-    total = {"vrais": 0, "manques": 0, "doublons": 0, "orphelins": 0,
+    total = {"vrais": 0, "manques": 0, "doublons": 0, "orphelins": 0, "sans_suivi": 0,
              "tableau": {"casque": Counter(), "sans_casque": Counter()}}
     n_images, debut = 0, time.time()
     print(f"Suivi : {nom} | modèle : {cfg['model']['path']}")
@@ -173,7 +179,7 @@ def main():
         n_images += len(images)
         print(f"{video:>5} {len(images):>6} {res['vrais']:>5} {res['manques']:>7} "
               f"{res['doublons']:>8} {res['orphelins']:>9}")
-        for cle in ("vrais", "manques", "doublons", "orphelins"):
+        for cle in ("vrais", "manques", "doublons", "orphelins", "sans_suivi"):
             total[cle] += res[cle]
         for etiquette in total["tableau"]:
             total["tableau"][etiquette] += res["tableau"][etiquette]
@@ -184,6 +190,9 @@ def main():
     print()
     print(f"Vrais passages : {n} ({n_avec} casque, {n_sans} sans casque)")
     print(f"Manqués : {total['manques']} ({pourcent(total['manques'], n)})")
+    print(f"  dont touchés par un suivi rattaché à un autre vrai passage : "
+          f"{total['manques'] - total['sans_suivi']}")
+    print(f"  dont touchés par aucun suivi : {total['sans_suivi']}")
     print(f"Doublons : {total['doublons']} ({pourcent(total['doublons'], n)}) -> EF6 : au plus 5 %")
     print(f"Suivis sans vrai passage : {total['orphelins']}")
     print()
