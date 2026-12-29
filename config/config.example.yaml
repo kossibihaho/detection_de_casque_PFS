@@ -25,6 +25,10 @@ edge:
   min_classified_seconds: 1.6  # présence minimale avec un conducteur classé (§9 : 5 images à 0,4 s), sinon "uncertain"
   vote_weighting: conf_area # "none" : un vote par image ; "conf_area" : confiance x surface (§9)
   min_overlap: 0.3          # part du conducteur qui doit recouvrir la moto pour lui être rattaché
+  tracker: bytetrack        # "bytetrack" (recouvrement) ou "distance" (distance entre centres, cadence basse)
+  max_speed: 2.5            # suivi "distance" : déplacement maximal, en hauteurs de boîte par seconde
+  max_height_ratio: 1.5     # suivi "distance" : rapport maximal entre les hauteurs de deux boîtes reliées
+  max_gap: 0.8              # suivi "distance" : absence tolérée, en secondes
   tracker_config: bytetrack.yaml  # suivi par défaut ; option à évaluer sur le Pi : config/bytetrack_pi.yaml
   track_conf: 0.55           # seuil des détections données au suivi ; avec bytetrack_pi.yaml : 0.1
   frame_skip: 1             # 1 = toutes les images, 3 = une image sur trois (simulation du Pi)

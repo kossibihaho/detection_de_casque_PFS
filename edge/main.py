@@ -13,7 +13,7 @@ from edge.counter import PassageCounter
 from edge.detector import Detector
 from edge.head_classifier import HeadClassifier
 from edge.status import build_status, write_status
-from edge.tracker import Tracker
+from edge.tracker import DistanceTracker, Tracker
 
 STATUS_INTERVAL = 2.0  # secondes entre deux écritures de status.json
 
@@ -68,8 +68,13 @@ def main():
 
     detector = Detector(model_cfg["path"], conf=model_cfg["conf"],
                         imgsz=model_cfg["imgsz"], class_names=model_cfg["classes"])
-    tracker = Tracker(detector, edge_cfg.get("tracker_config", "bytetrack.yaml"),
-                      conf=edge_cfg.get("track_conf"))
+    if edge_cfg.get("tracker", "bytetrack") == "distance":
+        tracker = DistanceTracker(detector, max_speed=edge_cfg.get("max_speed", 2.5),
+                                  max_height_ratio=edge_cfg.get("max_height_ratio", 1.5),
+                                  max_gap=edge_cfg.get("max_gap", 0.8))
+    else:
+        tracker = Tracker(detector, edge_cfg.get("tracker_config", "bytetrack.yaml"),
+                          conf=edge_cfg.get("track_conf"))
     head_cfg = cfg.get("head_classifier", {})
     head_classifier = None
     if head_cfg.get("enabled"):
@@ -114,7 +119,7 @@ def main():
 
                 # Instant de l'image : temps de la vidéo pour un fichier, horloge réelle en direct
                 t = frame_idx / source.fps if source.fps else time.monotonic()
-                detections = tracker.update(frame)
+                detections = tracker.update(frame, t)
                 if head_classifier is not None:   # deuxième étape : décision sur la tête
                     head_classifier.relabel(frame, detections, person_classes)
                 processed += 1
